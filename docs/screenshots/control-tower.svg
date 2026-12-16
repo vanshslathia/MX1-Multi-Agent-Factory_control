@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="324" viewBox="0 0 1280 324" role="img" aria-labelledby="title desc">
+  <title id="title">MX1 · Multi-agent factory control tower</title>
+  <desc id="desc">Two production lines with five machines. At the first hour, M2 has 31 percent health and is queued for service.</desc>
+  <defs>
+    <linearGradient id="bg"><stop stop-color="#081525"/><stop offset="1" stop-color="#112c40"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#81becf" opacity=".2"/></pattern>
+    <g id="station">
+      <rect x="-43" y="-35" width="86" height="70" rx="13" fill="#0b2033" stroke="#3c6479" stroke-width="1.6"/>
+      <path d="M-22 24h44" stroke="#50dfcd" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#6cbbd1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M0-5l6 5-6 5M10-5l6 5-6 5"/></g>
+  </defs>
+  <rect width="1280" height="324" fill="url(#bg)" rx="20"/>
+  <rect x="575" y="12" width="685" height="300" fill="url(#grid)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#f1f8ff">
+    <g transform="translate(54 45)">
+      <path d="M0 20V9h5v11zm9 0V4h5v16zm9 0V0h5v20z" fill="#59ead4"/>
+      <text x="36" y="18" font-size="16" letter-spacing="3.2" fill="#72e5d7" font-weight="700">DIGITAL TWIN</text>
+      <text y="126" x="-6" font-size="110" font-weight="800" letter-spacing="-5">MX<tspan fill="#5de2cf">1</tspan></text>
+      <text y="180" font-size="32" font-weight="600">Multi-agent factory control tower</text>
+      <text y="225" font-size="19" fill="#a5c0d4">2 lines   /   5 machines   /   4 specialists + 1 coordinator</text>
+    </g>
+    <g font-family="Consolas,monospace">
+      <text x="678" y="56" fill="#f9bf60" font-size="17">01h</text>
+      <text x="776" y="56" fill="#ffce7d" font-size="17">M2 · 31% health · service queued</text>
+      <path d="M961 66v24" stroke="#fabe63" stroke-dasharray="4 4" stroke-width="2"/>
+      <g fill="#abcbde" font-size="16"><text x="648" y="134">LINE-A</text><text x="648" y="242">LINE-B</text></g>
+      <path d="M725 128h486M725 236h486" stroke="#36627c" stroke-width="3"/>
+      <use href="#arrow" x="875" y="128"/><use href="#arrow" x="1031" y="128"/><use href="#arrow" x="953" y="236"/>
+      <use href="#station" x="805" y="128"/><use href="#station" x="1117" y="128"/>
+      <use href="#station" x="883" y="236"/><use href="#station" x="1039" y="236"/>
+      <rect x="918" y="93" width="86" height="70" rx="13" fill="#372c23" stroke="#f7b952" stroke-width="2"/>
+      <path d="M939 152h44" stroke="#ffbf5b" stroke-width="3" stroke-linecap="round"/>
+      <g font-size="26" font-weight="bold" text-anchor="middle">
+        <text x="805" y="134">M1</text><text x="961" y="134" fill="#ffca6b">M2</text><text x="1117" y="134">M3</text>
+        <text x="883" y="242">M4</text><text x="1039" y="242">M5</text>
+      </g>
+      <g fill="#50dfcd"><circle cx="1211" cy="128" r="5"/><circle cx="1211" cy="236" r="5"/></g>
+    </g>
+  </g>
+</svg>

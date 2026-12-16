@@ -1,0 +1,330 @@
+<p align="center">
+  <img src="docs/screenshots/control-tower.svg" width="100%" alt="MX1 · Multi-agent factory control tower on a digital twin">
+</p>
+
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp; · &nbsp;
+  <a href="#the-hour-one-demo"><strong>Live demo</strong></a> &nbsp; · &nbsp;
+  <a href="#screenshot-tour"><strong>Screenshot tour</strong></a> &nbsp; · &nbsp;
+  <a href="#monthly-results"><strong>Results</strong></a> &nbsp; · &nbsp;
+  <a href="output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf"><strong>68-page handbook ↗</strong></a>
+</p>
+
+**An urgent order is on the assembly line. Machine M2 is wearing out. Do you stop for service or risk a breakdown?**
+
+MX1 lets you try both approaches in a virtual factory. Four specialists watch maintenance, quality, scheduling and materials. A Coordinator weighs their proposals, the simulator checks each action, and a replay shows what happened to the order.
+
+![The digital twin at hour one with ORD-1001 on M2, the amber line and the machine’s 31% health dial](docs/screenshots/twin.png)
+
+> **Try it without installing anything.** Open the [illustrated walkthrough](docs/demo_script.md) or download the [24-step screenshot replay](output/live-test/MX1-live-test-replay.html) and open the HTML file in a browser. The [full monthly experiment](docs/monthly.md) includes both sides of every comparison.
+
+## Quick start
+
+Use **Python 3.12** and **Node.js with npm**. The local demo serves the website and API from one process. It needs no external AI account.
+
+```sh
+git clone https://github.com/vanshslathia/MX1-Multi-Agent-Factory_control.git
+cd MX1-Multi-Agent-Factory_control
+```
+
+**Windows · PowerShell**
+
+```powershell
+py -3.12 -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\backend\.venv\Scripts\python.exe backend\start_demo.py
+```
+
+<details>
+<summary><strong>macOS or Linux</strong></summary>
+
+```sh
+python3.12 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+backend/.venv/bin/python backend/start_demo.py
+```
+
+</details>
+
+Open **[localhost:8010](http://127.0.0.1:8010)**, click **Client Journey** to fill the demo credentials, then **Sign In to Control Tower**. Operator and Admin open the executive dashboard. Press `Ctrl+C` in the terminal to stop the server.
+
+> [!IMPORTANT]
+> This is a local proof of concept. The demo uses `backend/mx1_demo.db`. Users share one simulated factory, and loading a preset replaces its saved inputs. Use sample data only. The published results use programmed local policies. The optional Claude integration was not used in these experiments.
+
+## The hour-one demo
+
+| Step | On screen | What to look for |
+| --- | --- | --- |
+| 1 | **Client Data & AI Journey** → **Load Full 24-Order Plant** | The full preset gives M2 a job at hour one. |
+| 2 | **Simulation Lab** → seed `42` → **AI Multi-Agent (Policy Fallback)** → **Reset Interactive** | Wait for `1h / 48h` and `ORD-1001`. Leave Auto-Play off. |
+| 3 | **Trigger M2 thermal / wear spike** → **Digital Twin** | M2 drops to 31% health while the customer order is in progress. |
+| 4 | **AI Agent Control Room** → `CONFLICT-M2-ORD-1001-T1…` | Compare the two costs and the reliability threshold. |
+| 5 | **Simulation Lab** → **Step +1h** → **Auto-Play** | Watch M2 return to production. Stop near hour six using the header. |
+| 6 | **Production Management** → **LINE-A** → **Zoom 2×** | Select the amber stop and check the order ID on both sides. |
+
+![The Coordinator estimates $1,354.75 for service and $1,787.75 for deferral](docs/screenshots/decision.png)
+
+**Why service won.** The model priced service at $475 plus $879.75 in lost time. Waiting carried an estimated $853.42 in repairs and $934.33 in lost time. The difference was **$433 in expected cost**. M2 also crossed the reliability threshold. The machine finished its current group of units, stopped from 1.15h to 2.88h and resumed the same order.
+
+![M2 maintenance at hour six with the production blocks on each side of the service window](docs/screenshots/pm.png)
+
+**Two more experiments.** Reset the full plant, inject a rush order and find `RUSH-001` due at 5h. Then delay supplier order `PO-0004` and watch its expected arrival move from 6.5h to 12.5h. Use steps or Auto-Play to continue. **Run Full** starts a new run.
+
+## Monthly results
+
+The bundled experiment compares **50 matched pairs** of 30-day production runs. Each pair receives the same 360 orders and starting random seeds. The baseline schedules service every ten machine runtime hours and chooses the oldest eligible order first. Both methods ran for 720 continuous simulated hours per seed.
+
+| Monthly average | Fixed rules | Local agents | 95% interval for the change |
+| :--- | ---: | ---: | ---: |
+| On time and in full (OTIF) | 16.88% | **59.25%** | +40.09 to +44.65 percentage points |
+| Operating cost | $1,554,636.22 | **$852,892.86** | $676,318.86 to $727,167.86 lower |
+| Defect rate | 7.30% | **5.53%** | 1.67 to 1.87 percentage points lower |
+| Machine downtime | **348.22 h** | 375.50 h | 20.53 to 34.04 hours higher |
+
+The agents improved delivery and lowered cost in **all 50 pairs**. The simulator recorded **zero hard constraint breaches** in the 100 episodes.
+
+**What drives the 45.14% cost reduction?** The fixed rules built up a backlog and incurred more late fees. Excluding late fees, the agents cost about $89,101 more per month. The results depend on the simulated demand, capacity and penalty rates. Validate those assumptions before estimating savings at a real plant.
+
+![Monthly comparison with the 720-hour archive selected and direct links to the two logs for each seed](docs/screenshots/monthlyResults.png)
+
+Open **Performance Comparison** → **Saved benchmark** → **30 days · 720h**. Choose **Agents** or **FIFO** in any row. The reference archive starts with `320291`.
+
+[Monthly method and results](docs/monthly.md) · [All 50 pairs in JSON](docs/monthly-benchmark.json) · [100 replay logs and inputs in ZIP](output/benchmarks/EVAL-32029161bb3d4669a6e83c204100810c.zip) · [Separate 48-hour results](docs/results_note.md)
+
+## Screenshot tour
+
+Expand a section to see the actual interface. Click a screenshot to inspect the values at full size.
+
+<details>
+<summary><strong>01 · Sign in, register and navigate on mobile</strong></summary>
+
+The Client Journey opens the data workspace. Operator and Admin start on the dashboard. The mobile menu exposes the same ten views.
+
+<p align="center">
+  <img src="docs/screenshots/login.png" width="35%" alt="Sign-in form and sample accounts">
+  <img src="docs/screenshots/signup.png" width="35%" alt="New client registration">
+  <img src="docs/screenshots/mobile.png" width="23%" alt="Mobile navigation drawer">
+</p>
+
+</details>
+
+<details>
+<summary><strong>02 · Client Data &amp; AI Journey — orders, machines, inventory and recipes</strong></summary>
+
+Start with six or 24 orders, or bring a sample spreadsheet. Order imports replace the draft list. Inventory imports update matching materials. Review the preview before saving.
+
+![Factory name, quality threshold, presets and bulk import controls](docs/screenshots/client.png)
+
+| Sample input | CSV | Excel |
+| --- | --- | --- |
+| Three customer orders, 53 units | [orders.csv](docs/examples/orders.csv) | [orders.xlsx](docs/examples/orders.xlsx) |
+| Set copper coil stock to ten | [inventory.csv](docs/examples/inventory.csv) | [inventory.xlsx](docs/examples/inventory.xlsx) |
+
+![Three imported orders and their deadlines](docs/screenshots/orders.png)
+
+**Equipment and stock** · Edit the initial wear, speed, cycle time, stock, reorder thresholds and purchasing costs.
+
+![Machine inputs for all five stations](docs/screenshots/machineTable.png)
+![Six raw materials and their reorder settings](docs/screenshots/stock.png)
+
+**Recipes and inspection data** · The bill of materials tells MX1 how many parts each product needs. Add observations from quality inspections to model an existing issue.
+
+![Product recipes and a quality observation for M2](docs/screenshots/qualityInput.png)
+
+</details>
+
+<details>
+<summary><strong>03 · Pre-flight analysis, scenario pinning and executive export</strong></summary>
+
+Import the three orders first. Run `Original` with the default inventory, pin it and repeat as `Stressed` with the inventory spreadsheet. With 10 coils available and 20 required, pre-flight flags a shortage before production starts.
+
+![Pre-flight checks for machine risk, material shortages and line workloads](docs/screenshots/preflight.png)
+
+**Two comparisons answer different questions.** The pinned view shows how the agents performed when stock changed. The cost chart compares agents with fixed rules for the current scenario.
+
+![Completed client simulation and dashboard shortcuts](docs/screenshots/summary.png)
+![Original and Stressed results pinned side by side](docs/screenshots/pin.png)
+![Cost categories and the decisions behind the Stressed run](docs/screenshots/clientCosts.png)
+
+Choose **Export Summary Report** to download printable HTML. Open it in your browser and choose **Print → Save as PDF**. This [sample executive report](docs/examples/executive-summary.html) covers the full 24-order plant.
+
+<img src="docs/screenshots/report.png" width="75%" alt="Full plant executive report with a KPI table and model assumptions">
+
+</details>
+
+<details>
+<summary><strong>04 · Executive Overview — delivery, cost and production</strong></summary>
+
+Review output, customer deadlines, machine use, stock alerts and the largest expense categories. The example below shows a single 48-hour run at seed 42.
+
+![Executive dashboard with 485 units, 83.33% OTIF and the cost chart](docs/screenshots/overview.png)
+
+</details>
+
+<details>
+<summary><strong>05 · Digital Twin — machine health and configuration</strong></summary>
+
+[View the complete plant](docs/screenshots/twin.png). LINE-A prepares, assembles and packages. LINE-B processes and inspects. Select a station to read wear, torque, rotation speed, power, temperature gap and service history.
+
+![M2 readings and the event that caused the wear spike](docs/screenshots/machineDetail.png)
+![Machine editor for name, rated capacity and cycle time](docs/screenshots/edit.png)
+
+</details>
+
+<details>
+<summary><strong>06 · AI Agent Control Room — proposals, conflicts and outcomes</strong></summary>
+
+Inspect the [full control room](docs/screenshots/agents.png) or the [itemized M2 comparison](docs/screenshots/decision.png). The active policy source appears alongside the agents. The feed records what each specialist requested and how the Coordinator responded.
+
+![Four specialists and the Coordinator showing recent observations](docs/screenshots/staff.png)
+![Decision feed with accepted and rejected requests](docs/screenshots/feed.png)
+
+</details>
+
+<details>
+<summary><strong>07 · Simulation Lab — live disruptions and Auto-Play</strong></summary>
+
+Advance one or four hours, pause, resume or watch at roughly one simulated hour per second. All three disruptions affect the current interactive run.
+
+![Seed, control mode, stepping and the disruption panel](docs/screenshots/lab.png)
+![Rush order and delayed supplier delivery at hour one](docs/screenshots/rush.png)
+
+The persistent header separates active failures and held lots from actual rule violations. Stop Auto-Play from any live dashboard.
+
+![Live clock, shield, alerts and Stop Auto-Play](docs/screenshots/shield.png)
+
+</details>
+
+<details>
+<summary><strong>08 · Production Management — compare FIFO and agent scheduling</strong></summary>
+
+Each row is one machine. Cyan means production, violet marks rerouted orders, amber marks planned service and red marks breakdowns. These two runs used the same initial plant and seed 42.
+
+**Fixed intervals and first in, first out (FIFO)**
+
+![Baseline Gantt chart showing breakdown windows](docs/screenshots/timeline.png)
+
+**Local agents and line balancing**
+
+![Gantt chart with rerouted orders and scheduled service](docs/screenshots/balanced.png)
+
+Select a time block to identify the order, then inspect its deadline, good quantity, quality outcome and line changes.
+
+![Order table with line assignments and dispatch times](docs/screenshots/schedule.png)
+![Timestamped line changes](docs/screenshots/moves.png)
+
+</details>
+
+<details>
+<summary><strong>09 · Inventory, quality, maintenance and shifts</strong></summary>
+
+Stock already reserved for another job is unavailable for new work. Review incoming purchase orders, supplier lead times and replenishment events before deciding to expedite.
+
+![Inventory balances, suppliers and replenishment history](docs/screenshots/inventory.png)
+
+**Quality & Maintenance** combines inspection records, active holds, service history and technician coverage by shift. Held lots cannot ship until cleared.
+
+![Inspections, maintenance history and shift rosters](docs/screenshots/qa.png)
+
+</details>
+
+<details>
+<summary><strong>10 · Performance Comparison and Decision History</strong></summary>
+
+Choose **Quick demo** for a 48-hour comparison or **Full month** for the 720-hour protocol. The second screenshot shows the short experiment. [See the monthly dashboard](docs/screenshots/monthlyResults.png) for the longer run.
+
+![Benchmark duration and paired evaluation controls](docs/screenshots/monthlyLab.png)
+![Short experiment with per-seed OTIF, cost categories and statistical intervals](docs/screenshots/compare.png)
+
+Use the slider, **Next**, **Prev** or **Show in replay** to revisit one decision. Each archived benchmark episode also has a **Download full replay (JSON)** button.
+
+![Interactive disruption replay showing the saved event](docs/screenshots/replay.png)
+![Archived monthly replay of seed 50 with the download control](docs/screenshots/monthlyReplay.png)
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    UI["React control tower"] --> API["FastAPI"]
+    API --> T["SimPy factory"]
+    T -->|Observations| S["Maintenance · Quality<br/>Scheduling · Materials"]
+    S -->|Proposals| C["Coordinator"]
+    C -->|Tool request| V{"Permissions and<br/>plant constraints"}
+    V -->|Allowed| T
+    V -->|Outcome| L["Decision history"]
+    T -->|Events and KPIs| L
+    L -->|Replay| UI
+```
+
+| Specialist | Watches | Can request |
+| --- | --- | --- |
+| Maintenance | Health, wear and failure risk | Service, emergency repair or lockout |
+| Quality | Defects, inspection results and held lots | Inspection, hold or verified release |
+| Scheduling | Deadlines, remaining work and line load | Priority change, rerouting or dispatch |
+| Materials | Stock, reservations, recipes and inbound supplies | Reserve parts or request replenishment |
+
+The **Coordinator** compares competing requests. A separate [simulator gateway](backend/app/simulator/simulation_engine.py) enforces permissions, material availability, machine lockouts and dispatch rules. A rejected proposal is recorded separately from an observed violation.
+
+- **Interface** · React 19, TypeScript, Vite, Tailwind CSS, Recharts and Lucide. [Browse the pages](frontend/src/pages).
+- **Simulation** · Python 3.12, FastAPI, SimPy, Pydantic, SQLite and SQLAlchemy. [Explore the simulator](backend/app/simulator) and [agent policies](backend/app/agents).
+- **Evaluation** · NumPy's seeded random streams, SciPy paired intervals and compressed replay archives. [Inspect the experiment](backend/app/evaluation).
+- **Data** · The orders, bills of materials, rosters and prices are synthetic. The five failure mechanisms draw on Stephan Matzka's *AI4I 2020 Predictive Maintenance Dataset* (UCI, CC BY 4.0). [Attribution and generation method](data/dataset_licences.md).
+
+## Verify the project
+
+Run these commands from the repository root after setup. The browser suite requires Google Chrome and a free local port `18761`. It runs the monthly experiment in an isolated test environment.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pytest backend\tests -q
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run test:e2e
+```
+
+**Recorded checks** · [25 backend tests and 6 Chrome workflows passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
+
+<details>
+<summary><strong>Reproduce the monthly results or audit the published archive</strong></summary>
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\run_monthly.py
+.\backend\.venv\Scripts\python.exe backend\verify_monthly.py output\benchmarks\EVAL-32029161bb3d4669a6e83c204100810c.zip
+```
+
+The first command creates a new archive. The second verifies the included reference archive. Substitute the new ZIP path to verify your own run. The [audit guide](docs/monthly.md) describes the inputs, decision records and checks.
+
+</details>
+
+<details>
+<summary><strong>Run the backend and frontend separately during development</strong></summary>
+
+Use separate PowerShell terminals from the repository root.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
+```
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+Open [localhost:5173](http://127.0.0.1:5173). Vite proxies `/api` to port 8000. Use one server worker for the in-memory plant. See [configuration options](backend/.env.example). Keep personal keys in an untracked environment file. Before any wider deployment, replace demo credentials and development secrets, separate client data and validate the simulator against real records.
+
+</details>
+
+## Documentation
+
+| If you want to… | Start here |
+| --- | --- |
+| Understand the project and manufacturing terms | [Plain-English guide](docs/START_HERE.md) |
+| Present the factory demo | [Manager script](docs/demo_script.md) · [Illustrated handbook](output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf) |
+| Look up a request, component or rule | [Architecture and API](docs/architecture.md) · [Engineering presentation notes](docs/PROJECT_EXPLANATION_INTERNSHIP.md) |
+| Rehearse a client comparison | [Example files](docs/examples) · [Printable report](docs/examples/executive-summary.html) |
+| Check the evidence | [Monthly protocol](docs/monthly.md) · [Short experiment](docs/results_note.md) · [Tests](docs/testing.md) |
+
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#screenshot-tour">Back to the gallery ↑</a></p>
