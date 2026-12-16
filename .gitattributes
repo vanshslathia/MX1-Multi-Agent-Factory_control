@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
+# Preserve raw fixture bytes used to check the published replay archive.
+data/synthetic/*.json -text

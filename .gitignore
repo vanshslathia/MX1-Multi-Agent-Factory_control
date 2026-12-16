@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.db
+*.sqlite
+*.sqlite3
+*.benchmarks/
+output/benchmarks/*.partial
+.pytest_cache/
+
+# Environment
+.env
+backend/.env
+frontend/.env
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+
+frontend/test-results/
+frontend/playwright-report/
+
+# Developer workspaces, local configuration and build caches
+/tmp/
+/.pytest_cache/
+*.tsbuildinfo
+*.db-wal
+*.db-shm
+*.db-journal
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+.vscode/
+.idea/
+
+# Keep the published example and handbook. Ignore new local exports.
+/output/*
+!/output/pdf/
+!/output/benchmarks/
+!/output/live-test/
+/output/pdf/*
+!/output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf
+/output/benchmarks/*
+!/output/benchmarks/EVAL-32029161bb3d4669a6e83c204100810c.zip
+/output/live-test/*
+!/output/live-test/MX1-live-test-replay.html

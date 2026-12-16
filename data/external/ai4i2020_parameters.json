@@ -1,0 +1,54 @@
+{
+  "dataset": "AI4I 2020 Predictive Maintenance Dataset",
+  "source": "UCI Machine Learning Repository (ID 601)",
+  "author": "Stephan Matzka (HTW Berlin, 2020)",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "synthetic_adaptation_note": "Parameters below encode the documented AI4I 2020 distributions and exact 5 failure mode thresholds for the MX1 SimPy digital twin.",
+  "empirical_summary": {
+    "total_records": 10000,
+    "overall_failure_rate": 0.0339,
+    "product_quality_mix": {
+      "L": 0.60,
+      "M": 0.30,
+      "H": 0.10
+    },
+    "feature_distributions": {
+      "air_temperature_k": { "mean": 300.0, "std": 2.0 },
+      "process_temperature_delta_k": { "mean": 10.0, "std": 1.0 },
+      "rotational_speed_rpm": { "mean": 1538.8, "std": 179.3 },
+      "torque_nm": { "mean": 40.0, "std": 9.97 },
+      "tool_wear_increment_per_cycle_min": { "L": 2, "M": 3, "H": 5 }
+    }
+  },
+  "failure_modes": {
+    "TWF": {
+      "name": "Tool Wear Failure",
+      "min_wear_threshold_min": 200.0,
+      "max_wear_threshold_min": 240.0,
+      "description": "Failure occurs when accumulated tool wear enters the 200-240 min wearout zone without preventive replacement."
+    },
+    "HDF": {
+      "name": "Heat Dissipation Failure",
+      "max_temp_delta_k": 8.6,
+      "max_rpm_threshold": 1380.0,
+      "description": "Triggered when (process_temp - air_temp) < 8.6 K and rotational_speed < 1380 rpm."
+    },
+    "PWF": {
+      "name": "Power Failure",
+      "min_power_watts": 3500.0,
+      "max_power_watts": 9000.0,
+      "description": "Triggered when mechanical power (torque * 2*pi*rpm/60) falls outside [3500 W, 9000 W]."
+    },
+    "OSF": {
+      "name": "Overstrain Failure",
+      "wear_torque_limits": { "L": 11000.0, "M": 12000.0, "H": 13000.0 },
+      "description": "Triggered when tool_wear * torque exceeds quality-tier overstrain threshold."
+    },
+    "RNF": {
+      "name": "Random Failure",
+      "probability_per_process": 0.001,
+      "description": "Independent baseline 0.1% random process failure probability."
+    }
+  }
+}

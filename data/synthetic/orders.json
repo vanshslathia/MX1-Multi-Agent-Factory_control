@@ -1,0 +1,29 @@
+{
+  "_synthetic_label": "SYNTHETIC DATA - Generated for MX1 Digital Twin POC",
+  "orders": [
+    { "order_id": "ORD-1001", "product_id": "PRD-AX100", "quantity": 18, "priority": "Urgent", "assigned_line": "LINE-A", "arrival_time_hr": 0.0, "due_time_hr": 8.0, "customer": "AeroMotion Systems" },
+    { "order_id": "ORD-1002", "product_id": "PRD-VL200", "quantity": 22, "priority": "High", "assigned_line": "LINE-A", "arrival_time_hr": 0.0, "due_time_hr": 12.0, "customer": "HydroTech Heavy" },
+    { "order_id": "ORD-1003", "product_id": "PRD-SN300", "quantity": 20, "priority": "Urgent", "assigned_line": "LINE-B", "arrival_time_hr": 0.0, "due_time_hr": 7.5, "customer": "GridSense Robotics" },
+    { "order_id": "ORD-1004", "product_id": "PRD-GB400", "quantity": 25, "priority": "Normal", "assigned_line": "LINE-B", "arrival_time_hr": 0.5, "due_time_hr": 15.0, "customer": "TorqueDrive Corp" },
+    { "order_id": "ORD-1005", "product_id": "PRD-AX100", "quantity": 15, "priority": "High", "assigned_line": "LINE-A", "arrival_time_hr": 1.0, "due_time_hr": 14.0, "customer": "Vector Dynamics" },
+    { "order_id": "ORD-1006", "product_id": "PRD-VL200", "quantity": 18, "priority": "Normal", "assigned_line": "LINE-A", "arrival_time_hr": 2.0, "due_time_hr": 18.0, "customer": "FluidFlow Industrial" },
+    { "order_id": "ORD-1007", "product_id": "PRD-SN300", "quantity": 24, "priority": "High", "assigned_line": "LINE-B", "arrival_time_hr": 2.5, "due_time_hr": 13.5, "customer": "OmniSens Automation" },
+    { "order_id": "ORD-1008", "product_id": "PRD-GB400", "quantity": 20, "priority": "Low", "assigned_line": "LINE-B", "arrival_time_hr": 3.0, "due_time_hr": 24.0, "customer": "MechaBuild Ltd" },
+    { "order_id": "ORD-1009", "product_id": "PRD-AX100", "quantity": 20, "priority": "Urgent", "assigned_line": "LINE-A", "arrival_time_hr": 4.0, "due_time_hr": 16.5, "customer": "AeroMotion Systems" },
+    { "order_id": "ORD-1010", "product_id": "PRD-VL200", "quantity": 16, "priority": "High", "assigned_line": "LINE-A", "arrival_time_hr": 5.5, "due_time_hr": 19.0, "customer": "KinetiValve Inc" },
+    { "order_id": "ORD-1011", "product_id": "PRD-SN300", "quantity": 18, "priority": "Normal", "assigned_line": "LINE-B", "arrival_time_hr": 6.0, "due_time_hr": 21.0, "customer": "GridSense Robotics" },
+    { "order_id": "ORD-1012", "product_id": "PRD-GB400", "quantity": 28, "priority": "High", "assigned_line": "LINE-B", "arrival_time_hr": 7.5, "due_time_hr": 22.0, "customer": "PrimeGear Mfg" },
+    { "order_id": "ORD-1013", "product_id": "PRD-AX100", "quantity": 14, "priority": "Normal", "assigned_line": "LINE-A", "arrival_time_hr": 9.0, "due_time_hr": 26.0, "customer": "Helix Aerospace" },
+    { "order_id": "ORD-1014", "product_id": "PRD-VL200", "quantity": 24, "priority": "Urgent", "assigned_line": "LINE-A", "arrival_time_hr": 10.5, "due_time_hr": 21.5, "customer": "HydroTech Heavy" },
+    { "order_id": "ORD-1015", "product_id": "PRD-SN300", "quantity": 22, "priority": "High", "assigned_line": "LINE-B", "arrival_time_hr": 12.0, "due_time_hr": 25.5, "customer": "OmniSens Automation" },
+    { "order_id": "ORD-1016", "product_id": "PRD-GB400", "quantity": 16, "priority": "Low", "assigned_line": "LINE-B", "arrival_time_hr": 13.0, "due_time_hr": 34.0, "customer": "TorqueDrive Corp" },
+    { "order_id": "ORD-1017", "product_id": "PRD-AX100", "quantity": 22, "priority": "High", "assigned_line": "LINE-A", "arrival_time_hr": 14.5, "due_time_hr": 29.0, "customer": "Vector Dynamics" },
+    { "order_id": "ORD-1018", "product_id": "PRD-VL200", "quantity": 20, "priority": "Normal", "assigned_line": "LINE-A", "arrival_time_hr": 16.0, "due_time_hr": 33.0, "customer": "FluidFlow Industrial" },
+    { "order_id": "ORD-1019", "product_id": "PRD-SN300", "quantity": 15, "priority": "Urgent", "assigned_line": "LINE-B", "arrival_time_hr": 17.5, "due_time_hr": 28.0, "customer": "GridSense Robotics" },
+    { "order_id": "ORD-1020", "product_id": "PRD-GB400", "quantity": 24, "priority": "Normal", "assigned_line": "LINE-B", "arrival_time_hr": 19.0, "due_time_hr": 36.0, "customer": "MechaBuild Ltd" },
+    { "order_id": "ORD-1021", "product_id": "PRD-AX100", "quantity": 18, "priority": "Urgent", "assigned_line": "LINE-A", "arrival_time_hr": 21.0, "due_time_hr": 33.5, "customer": "AeroMotion Systems" },
+    { "order_id": "ORD-1022", "product_id": "PRD-VL200", "quantity": 26, "priority": "High", "assigned_line": "LINE-A", "arrival_time_hr": 23.0, "due_time_hr": 38.0, "customer": "KinetiValve Inc" },
+    { "order_id": "ORD-1023", "product_id": "PRD-SN300", "quantity": 20, "priority": "Normal", "assigned_line": "LINE-B", "arrival_time_hr": 25.0, "due_time_hr": 42.0, "customer": "OmniSens Automation" },
+    { "order_id": "ORD-1024", "product_id": "PRD-GB400", "quantity": 20, "priority": "High", "assigned_line": "LINE-B", "arrival_time_hr": 27.0, "due_time_hr": 43.0, "customer": "PrimeGear Mfg" }
+  ]
+}

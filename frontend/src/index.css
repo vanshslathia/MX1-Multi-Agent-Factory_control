@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+button:enabled { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.shock {
+  @apply w-full flex justify-between gap-2 items-center text-left bg-amber-400/5 border border-amber-400/25 rounded-lg p-3 text-amber-200 font-medium hover:enabled:bg-amber-400/15 disabled:opacity-45;
+}
+.shock span { @apply font-mono text-[11px] text-slate-300; }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+@media (prefers-reduced-motion: no-preference) {
+  .running-flow { animation: flow 1s linear infinite; }
+}

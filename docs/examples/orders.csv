@@ -1,0 +1,4 @@
+order_id,product_id,quantity,priority,assigned_line,arrival_time_hr,due_time_hr,customer
+DEMO-01,PRD-AX100,20,Urgent,LINE-A,0,8,"Apex, Robotics"
+DEMO-02,PRD-VL200,15,High,LINE-A,1,14,Delta Pumps
+DEMO-03,PRD-SN300,18,Urgent,LINE-B,0,7,VoltGrid

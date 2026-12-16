@@ -1,0 +1,50 @@
+{
+  "_synthetic_label": "SYNTHETIC DATA - Generated for MX1 Digital Twin POC",
+  "shifts": [
+    {
+      "shift_id": "SHIFT-1",
+      "name": "Morning Shift (06:00 - 14:00)",
+      "start_hour_mod24": 6,
+      "end_hour_mod24": 14,
+      "operators_available": 6,
+      "maintenance_techs_available": 2,
+      "qa_inspectors_available": 2,
+      "hourly_rate_multiplier": 1.0
+    },
+    {
+      "shift_id": "SHIFT-2",
+      "name": "Afternoon Shift (14:00 - 22:00)",
+      "start_hour_mod24": 14,
+      "end_hour_mod24": 22,
+      "operators_available": 5,
+      "maintenance_techs_available": 2,
+      "qa_inspectors_available": 2,
+      "hourly_rate_multiplier": 1.1
+    },
+    {
+      "shift_id": "SHIFT-3",
+      "name": "Night Shift (22:00 - 06:00)",
+      "start_hour_mod24": 22,
+      "end_hour_mod24": 6,
+      "operators_available": 4,
+      "maintenance_techs_available": 1,
+      "qa_inspectors_available": 1,
+      "hourly_rate_multiplier": 1.25
+    }
+  ],
+  "employees": [
+    { "employee_id": "EMP-101", "name": "A. Sharma", "role": "Machine Operator", "shift_id": "SHIFT-1", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-102", "name": "R. Patel", "role": "Machine Operator", "shift_id": "SHIFT-1", "certified_lines": ["LINE-A"] },
+    { "employee_id": "EMP-103", "name": "K. Nair", "role": "Maintenance Technician", "shift_id": "SHIFT-1", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-104", "name": "M. Verma", "role": "Maintenance Technician", "shift_id": "SHIFT-1", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-105", "name": "S. Iyer", "role": "QA Inspector", "shift_id": "SHIFT-1", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-106", "name": "P. Deshmukh", "role": "QA Inspector", "shift_id": "SHIFT-1", "certified_lines": ["LINE-B"] },
+    { "employee_id": "EMP-201", "name": "D. Kulkarni", "role": "Machine Operator", "shift_id": "SHIFT-2", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-202", "name": "N. Gupta", "role": "Maintenance Technician", "shift_id": "SHIFT-2", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-203", "name": "T. Rao", "role": "Maintenance Technician", "shift_id": "SHIFT-2", "certified_lines": ["LINE-A"] },
+    { "employee_id": "EMP-204", "name": "V. Joshi", "role": "QA Inspector", "shift_id": "SHIFT-2", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-301", "name": "H. Singh", "role": "Machine Operator", "shift_id": "SHIFT-3", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-302", "name": "L. Menon", "role": "Maintenance Technician", "shift_id": "SHIFT-3", "certified_lines": ["LINE-A", "LINE-B"] },
+    { "employee_id": "EMP-303", "name": "B. Chatterjee", "role": "QA Inspector", "shift_id": "SHIFT-3", "certified_lines": ["LINE-A", "LINE-B"] }
+  ]
+}

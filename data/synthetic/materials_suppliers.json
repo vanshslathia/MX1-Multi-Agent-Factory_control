@@ -1,0 +1,97 @@
+{
+  "_synthetic_label": "SYNTHETIC DATA - Generated for MX1 Digital Twin POC",
+  "suppliers": [
+    {
+      "supplier_id": "SUP-01",
+      "name": "Apex Alloy Metals",
+      "standard_lead_time_hr": 8.0,
+      "expedited_lead_time_hr": 3.5,
+      "expedite_surcharge": 140.0,
+      "reliability": 0.94
+    },
+    {
+      "supplier_id": "SUP-02",
+      "name": "Precision Seals & Elastomers",
+      "standard_lead_time_hr": 6.5,
+      "expedited_lead_time_hr": 2.5,
+      "expedite_surcharge": 110.0,
+      "reliability": 0.96
+    },
+    {
+      "supplier_id": "SUP-03",
+      "name": "ElectroCore Components",
+      "standard_lead_time_hr": 10.0,
+      "expedited_lead_time_hr": 4.0,
+      "expedite_surcharge": 180.0,
+      "reliability": 0.91
+    }
+  ],
+  "materials": [
+    {
+      "material_id": "MAT-AL6061",
+      "name": "Aluminum 6061 Billet",
+      "unit": "kg",
+      "initial_stock": 220.0,
+      "reorder_level": 110.0,
+      "reorder_quantity": 240.0,
+      "unit_cost": 12.5,
+      "holding_cost_per_unit_hr": 0.04,
+      "supplier_id": "SUP-01"
+    },
+    {
+      "material_id": "MAT-SS316",
+      "name": "Stainless Steel 316 Rod",
+      "unit": "kg",
+      "initial_stock": 260.0,
+      "reorder_level": 130.0,
+      "reorder_quantity": 260.0,
+      "unit_cost": 16.0,
+      "holding_cost_per_unit_hr": 0.05,
+      "supplier_id": "SUP-01"
+    },
+    {
+      "material_id": "MAT-SEAL",
+      "name": "Viton High-Pressure Seal Kit",
+      "unit": "pcs",
+      "initial_stock": 240.0,
+      "reorder_level": 120.0,
+      "reorder_quantity": 260.0,
+      "unit_cost": 4.2,
+      "holding_cost_per_unit_hr": 0.02,
+      "supplier_id": "SUP-02"
+    },
+    {
+      "material_id": "MAT-COIL",
+      "name": "Copper Electromagnetic Coil",
+      "unit": "pcs",
+      "initial_stock": 110.0,
+      "reorder_level": 60.0,
+      "reorder_quantity": 120.0,
+      "unit_cost": 18.5,
+      "holding_cost_per_unit_hr": 0.05,
+      "supplier_id": "SUP-03"
+    },
+    {
+      "material_id": "MAT-PCB",
+      "name": "Industrial Sensor Control PCB",
+      "unit": "pcs",
+      "initial_stock": 95.0,
+      "reorder_level": 55.0,
+      "reorder_quantity": 110.0,
+      "unit_cost": 24.0,
+      "holding_cost_per_unit_hr": 0.06,
+      "supplier_id": "SUP-03"
+    },
+    {
+      "material_id": "MAT-PACK",
+      "name": "Protective Foam & Crate Pack",
+      "unit": "pcs",
+      "initial_stock": 280.0,
+      "reorder_level": 100.0,
+      "reorder_quantity": 250.0,
+      "unit_cost": 3.0,
+      "holding_cost_per_unit_hr": 0.015,
+      "supplier_id": "SUP-02"
+    }
+  ]
+}

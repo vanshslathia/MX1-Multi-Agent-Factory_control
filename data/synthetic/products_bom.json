@@ -1,0 +1,90 @@
+{
+  "_synthetic_label": "SYNTHETIC DATA - Generated for MX1 Digital Twin POC",
+  "products": [
+    {
+      "product_id": "PRD-AX100",
+      "name": "Precision Linear Actuator",
+      "quality_tier": "H",
+      "preferred_line": "LINE-A",
+      "alternate_line": "LINE-B",
+      "line_machine_routes": {
+        "LINE-A": ["M1", "M2", "M3"],
+        "LINE-B": ["M4", "M5"]
+      },
+      "cycle_time_multiplier": 1.15,
+      "unit_revenue": 240.0,
+      "late_penalty_per_hr": 45.0,
+      "scrap_cost_per_unit": 85.0,
+      "rework_cost_per_unit": 32.0,
+      "bom": [
+        { "material_id": "MAT-AL6061", "qty_per_unit": 2.0 },
+        { "material_id": "MAT-COIL", "qty_per_unit": 1.0 },
+        { "material_id": "MAT-SEAL", "qty_per_unit": 2.0 },
+        { "material_id": "MAT-PACK", "qty_per_unit": 1.0 }
+      ]
+    },
+    {
+      "product_id": "PRD-VL200",
+      "name": "Hydraulic Valve Block",
+      "quality_tier": "M",
+      "preferred_line": "LINE-A",
+      "alternate_line": "LINE-B",
+      "line_machine_routes": {
+        "LINE-A": ["M1", "M2", "M3"],
+        "LINE-B": ["M4", "M5"]
+      },
+      "cycle_time_multiplier": 1.0,
+      "unit_revenue": 195.0,
+      "late_penalty_per_hr": 38.0,
+      "scrap_cost_per_unit": 68.0,
+      "rework_cost_per_unit": 25.0,
+      "bom": [
+        { "material_id": "MAT-SS316", "qty_per_unit": 2.5 },
+        { "material_id": "MAT-SEAL", "qty_per_unit": 3.0 },
+        { "material_id": "MAT-PACK", "qty_per_unit": 1.0 }
+      ]
+    },
+    {
+      "product_id": "PRD-SN300",
+      "name": "Smart Sensor Housing Assembly",
+      "quality_tier": "H",
+      "preferred_line": "LINE-B",
+      "alternate_line": "LINE-A",
+      "line_machine_routes": {
+        "LINE-B": ["M4", "M5"],
+        "LINE-A": ["M1", "M2", "M3"]
+      },
+      "cycle_time_multiplier": 0.9,
+      "unit_revenue": 210.0,
+      "late_penalty_per_hr": 42.0,
+      "scrap_cost_per_unit": 74.0,
+      "rework_cost_per_unit": 28.0,
+      "bom": [
+        { "material_id": "MAT-AL6061", "qty_per_unit": 1.5 },
+        { "material_id": "MAT-PCB", "qty_per_unit": 1.0 },
+        { "material_id": "MAT-PACK", "qty_per_unit": 1.0 }
+      ]
+    },
+    {
+      "product_id": "PRD-GB400",
+      "name": "Industrial Planetary Gearbox",
+      "quality_tier": "L",
+      "preferred_line": "LINE-B",
+      "alternate_line": "LINE-A",
+      "line_machine_routes": {
+        "LINE-B": ["M4", "M5"],
+        "LINE-A": ["M1", "M2", "M3"]
+      },
+      "cycle_time_multiplier": 1.1,
+      "unit_revenue": 175.0,
+      "late_penalty_per_hr": 30.0,
+      "scrap_cost_per_unit": 55.0,
+      "rework_cost_per_unit": 20.0,
+      "bom": [
+        { "material_id": "MAT-SS316", "qty_per_unit": 3.0 },
+        { "material_id": "MAT-AL6061", "qty_per_unit": 1.0 },
+        { "material_id": "MAT-PACK", "qty_per_unit": 1.0 }
+      ]
+    }
+  ]
+}
