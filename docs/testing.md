@@ -1,6 +1,19 @@
 # MX1 verification record · 17 December 2026
 
-## Client isolation and AI4I maintenance
+## Local model integration
+
+The production build and all **48 backend tests and 10 Chrome workflows** passed. The live browser test requires local Qwen3 4B. The other workflows need no model or credentials. After setup, enable the optional local-only test in PowerShell with the following commands.
+
+```powershell
+$env:MX1_LIVE_OLLAMA = "1"
+npm.cmd --prefix frontend run test:e2e
+```
+
+- [Backend coverage](../backend/tests/test_ollama.py) includes provider isolation, controlled override of the policy winner, missing models, invalid responses, redirects, step interruption, replay, private routes and paired archives. The Claude adapter was stubbed. No external inference was performed.
+- [Chrome coverage](../frontend/e2e/ollama.spec.ts) includes offline status, provider selectors, a real M2 disruption, local replay and a 12-hour client comparison with an exported report. A [separate real 48-hour run](ollama.md) records all 159 decisions and both controllers for seed 42.
+- The original [frozen test](validation.md) was repeated with the new reproduction command. All input hashes, summary values and pair scores matched the reference after excluding run identifiers and timestamps.
+
+## Earlier client isolation and AI4I checks
 
 All **33 backend tests** and **8 Chrome workflows** passed against local test databases. The production build passed, with the largest minified JS chunk at 418.24 kB. One third-party Starlette / AnyIO deprecation warning remains. Rerunning the training script reproduced the shipped JSON exactly.
 

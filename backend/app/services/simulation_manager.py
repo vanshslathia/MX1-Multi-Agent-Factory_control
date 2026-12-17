@@ -1,4 +1,6 @@
 import threading
+from contextlib import contextmanager
+from app.services.ollama import MODE, OllamaError, Qwen, reasoning_source
 import uuid
 from pathlib import Path
 from datetime import datetime, timezone
@@ -46,6 +48,7 @@ class SimulationManager:
         self.preview = False
         self.active_mode: str = "ai_multi_agent"
         self.active_seed: int = 42
+        self.provider_error: str | None = None
 
         self.latest_evaluation: Optional[Dict[str, Any]] = None
         self.eval_progress: Dict[str, Any] = {
@@ -85,10 +88,8 @@ class SimulationManager:
                 raise ValueError(self.claude.status()["blocker"])
 
             run_id = f"RUN-{mode.upper()[:2]}-S{seed}-{uuid.uuid4().hex[:6]}"
-            self.active_run_id = run_id
-            self.active_mode = mode
-            self.active_seed = seed
-            self.paused = False
+            source = reasoning_source(mode)
+            qwen = Qwen() if mode == MODE else None
 
             db = self.sessions()
             try:
@@ -97,47 +98,61 @@ class SimulationManager:
             finally:
                 db.close()
 
+            coordinator = None
+            rules = None
             if mode == "rule_based":
-                self.coordinator = None
-                self.rule_controller = RuleBasedController()
-                cb = self.rule_controller.tick
-                reasoning_source = "rule_based_baseline"
+                rules = RuleBasedController()
+                cb = rules.tick
             else:
-                self.rule_controller = None
-                self.coordinator = CoordinatorAgent(self.claude)
-                use_claude = mode == "claude_live"
-                cb = lambda eng: self.coordinator.tick(eng, use_claude_api=use_claude)
-                reasoning_source = "claude_api" if use_claude else "local_policy_fallback"
+                coordinator = CoordinatorAgent(self.claude, qwen=qwen)
 
-            self.engine = SimulationEngine(
-                run_id=run_id,
-                seed=seed,
-                mode=mode,
-                horizon_hours=horizon_hours,
-                machine_overrides=overrides,
-                controller_callback=cb,
-                factory_config=factory_cfg,
+                def cb(eng):
+                    coordinator.tick(eng, use_claude_api=mode == "claude_live")
+
+            engine = SimulationEngine(
+                run_id=run_id, seed=seed, mode=mode, horizon_hours=horizon_hours,
+                machine_overrides=overrides, controller_callback=cb, factory_config=factory_cfg,
             )
 
-            # Reading a client dashboard must not run the simulation or add a history row.
-            self.preview = preview
-            if preview:
-                return self._status_snapshot()
-            self._create_run_record(run_id, seed, mode, reasoning_source, horizon_hours)
-
-            if auto_run:
+            # Stage the new run until every initial vote validates. A missing model,
+            # failed inference or invalid response must not replace the active plant.
+            if not preview:
                 self.running = True
-                self.engine.run_all()
-                if self.coordinator:
-                    self.coordinator.tick(self.engine, use_claude_api=(mode == "claude_live"))
-                self.running = False
-                self._persist_run_snapshot(completed=True)
-            else:
-                # Step initial 1 hour so agents and orders initialize
-                self.engine.step(1.0)
-                self._persist_run_snapshot(completed=False)
+                try:
+                    if auto_run:
+                        engine.run_all()
+                        if coordinator:
+                            cb(engine)
+                    else:
+                        engine.step(1.0)
+                finally:
+                    self.running = False
 
-            return self.get_status()
+            self.active_run_id = run_id
+            self.active_mode = mode
+            self.active_seed = seed
+            self.paused = False
+            self.preview = preview
+            self.provider_error = None
+            self.engine = engine
+            self.coordinator = coordinator
+            self.rule_controller = rules
+            if not preview:
+                self._create_run_record(run_id, seed, mode, source, horizon_hours)
+                self._persist_run_snapshot(completed=auto_run)
+            return self._status_snapshot()
+
+    @contextmanager
+    def _inference_guard(self):
+        try:
+            yield
+        except OllamaError as exc:
+            # SimPy may already have progressed to the next decision boundary.
+            # Never skip a failed tick or retry a disruption on that partial state.
+            self.provider_error = f"{exc} Run stopped. Reset Interactive to start again."
+            self.paused = True
+            self._persist_run_snapshot(completed=False)
+            raise OllamaError(self.provider_error) from exc
 
     def refresh_preview(self):
         with self.lock:
@@ -145,6 +160,8 @@ class SimulationManager:
                 self.start_new_run(preview=True)
 
     def _require_run(self):
+        if self.provider_error:
+            raise ValueError(self.provider_error)
         if self.preview:
             raise ValueError("Start a simulation in Simulation Lab or run a client comparison first.")
 
@@ -155,7 +172,8 @@ class SimulationManager:
                 raise ValueError("The active run changed. Refresh before injecting.")
             if self.paused:
                 raise ValueError("Resume before injecting.")
-            self.engine.inject(kind, po_id)
+            with self._inference_guard():
+                self.engine.inject(kind, po_id)
             self._persist_run_snapshot(completed=False)
             return self.get_status()
 
@@ -170,10 +188,11 @@ class SimulationManager:
                 raise ValueError("The active run changed. Refresh before stepping.")
             if self.engine.env.now >= self.engine.horizon_hours:
                 return self.get_status()
-            self.engine.step(hours)
-            done = float(self.engine.env.now) >= self.engine.horizon_hours - 1e-6
-            if done and self.coordinator:
-                self.coordinator.tick(self.engine, use_claude_api=(self.active_mode == "claude_live"))
+            with self._inference_guard():
+                self.engine.step(hours)
+                done = float(self.engine.env.now) >= self.engine.horizon_hours - 1e-6
+                if done and self.coordinator:
+                    self.coordinator.tick(self.engine, use_claude_api=(self.active_mode == "claude_live"))
             self._persist_run_snapshot(completed=done)
             return self.get_status()
 
@@ -184,14 +203,15 @@ class SimulationManager:
 
     def resume(self) -> Dict[str, Any]:
         with self.lock:
-            self.paused = False
+            if not self.provider_error:
+                self.paused = False
             return self.get_status()
 
     def reset(self, seed: Optional[int] = None, mode: Optional[str] = None) -> Dict[str, Any]:
         with self.lock:
             if seed is not None and seed < 0:
                 raise ValueError("Seed must be non-negative.")
-            if mode and mode not in ("ai_multi_agent", "rule_based", "claude_live"):
+            if mode and mode not in ("ai_multi_agent", "rule_based", "claude_live", MODE):
                 raise ValueError("Unknown control mode.")
             s = seed if seed is not None else self.active_seed
             m = mode if mode is not None else self.active_mode
@@ -224,7 +244,7 @@ class SimulationManager:
             if not run_rec:
                 return
             run_rec.current_sim_time_hr = round(float(self.engine.env.now), 2)
-            run_rec.status = "completed" if completed else ("paused" if self.paused else "running")
+            run_rec.status = "failed" if self.provider_error else ("completed" if completed else ("paused" if self.paused else "running"))
             if completed:
                 run_rec.completed_at = datetime.now(timezone.utc)
 
@@ -383,11 +403,9 @@ class SimulationManager:
             "preview": self.preview,
             "seed": self.active_seed,
             "mode": self.active_mode,
-            "reasoning_source": (
-                "claude_api"
-                if self.active_mode == "claude_live"
-                else ("rule_based_baseline" if self.active_mode == "rule_based" else "local_policy_fallback")
-            ),
+            "reasoning_source": reasoning_source(self.active_mode),
+            "provider_error": self.provider_error,
+            "model_calls": dict(self.coordinator.qwen.calls) if self.coordinator and self.coordinator.qwen else {},
             "claude_status": self.claude.status(),
             "sim_time_hr": now,
             "horizon_hours": self.engine.horizon_hours,
@@ -407,6 +425,8 @@ class SimulationManager:
         self, num_seeds: int = 50, start_seed: int = 1, horizon_hours: float = 48.0, ai_mode: str = "ai_multi_agent",
         difficulty: str = "reference"
     ) -> Dict[str, Any]:
+        if ai_mode == MODE:
+            Qwen()  # Fail before spawning a benchmark worker if no local model is installed.
         if ai_mode == "claude_live" and not self.claude.is_available():
             raise ValueError(self.claude.status()["blocker"])
         with self.lock:
@@ -450,7 +470,8 @@ class SimulationManager:
         """
         with self.lock:
             # 1. Run baseline on the exact same client configuration & seed
-            rb_status = self.start_new_run(
+            baseline = SimulationManager(self.sessions, workspace=self.workspace)
+            rb_status = baseline.start_new_run(
                 seed=seed, mode="rule_based", horizon_hours=horizon_hours, auto_run=True
             )
             rb_kpis = rb_status["kpis"]

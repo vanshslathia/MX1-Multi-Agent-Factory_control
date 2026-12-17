@@ -7,6 +7,12 @@
 
 [Training and demonstration guide](AI4I-Manager-Guide.md) · Training runs offline with scikit-learn. FastAPI reads a small, versioned JSON decision tree and uses the same feature calculations for draft readings, client pre-flight and machine snapshots. The authenticated `GET /api/maintenance/ai4i` returns test statistics, examples and ranges. The read-only `POST /api/maintenance/ai4i/check` accepts exactly five sensor fields. It cannot change simulated state. The classifier recommends inspection when a matching training branch has a majority of failures. Outside the training ranges it abstains. The original simulator formula and validated agent actions remain independent.
 
+## Optional local Qwen3 4B provider
+
+The [Ollama adapter](../backend/app/services/ollama.py) checks the exact local model on the loopback interface and uses a role-specific JSON schema. A specialist can propose or defer an eligible action. The Coordinator receives the choices, simulator-priced alternatives and specialist votes. It selects the final action and purpose. Only the server can supply simulator tool arguments. Each action still passes through the execution gateway. Live Qwen runs are labeled ollama_local and carry the ollama_qwen3_4b source in replay. Original policy results stay separate.
+
+Authenticated endpoints include GET /api/simulation/ollama (installed model status) and GET /api/simulation/ollama/example (recorded example metadata). Both example arms use the normal authenticated replay route. [Startup, controls and failure handling](ollama.md)
+
 ## 1. Layered Design
 
 1. **Discrete-Event Digital Twin (`backend/app/simulator/`)**

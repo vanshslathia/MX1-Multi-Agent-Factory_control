@@ -1,6 +1,7 @@
 from typing import Any, Dict, List
 from app.agents.agent_tools import CLAUDE_COORDINATOR_TOOL, get_machine_status, get_order_queue
 from app.agents.claude_adapter import ClaudeAdapter
+from app.services.ollama import COORDINATOR_VOTES, Qwen, SOURCE
 from app.agents.maintenance_agent import MaintenanceAgent
 from app.agents.materials_agent import MaterialsAgent
 from app.agents.quality_agent import QualityAgent
@@ -23,7 +24,8 @@ class CoordinatorAgent:
         "Only use conflict_group for actual conflicts."
     )
 
-    def __init__(self, claude: ClaudeAdapter):
+    def __init__(self, claude: ClaudeAdapter, *, qwen: Qwen | None = None):
+        self.qwen = qwen
         self.claude = claude
         self.maintenance_agent = MaintenanceAgent(claude)
         self.quality_agent = QualityAgent(claude)
@@ -38,7 +40,9 @@ class CoordinatorAgent:
 
     def tick(self, engine: SimulationEngine, use_claude_api: bool = False) -> None:
         now = round(float(engine.env.now), 2)
-        reasoning_source = "claude_api" if use_claude_api else "local_policy_fallback"
+        if use_claude_api and self.qwen:
+            raise ValueError("Choose one reasoning provider.")
+        reasoning_source = SOURCE if self.qwen else ("claude_api" if use_claude_api else "local_policy_fallback")
 
         if self._last_time != now:
             self._last_time = now
@@ -61,6 +65,14 @@ class CoordinatorAgent:
                     fresh.append(proposal)
                     self._evaluated.add(identity)
             ag_props = fresh
+            if self.qwen and fresh:
+                # Local analysis scopes the allowed tools to this specialist's own evidence.
+                votes = self.qwen.choose(ag.agent_name, [self._candidate(p) for p in fresh])
+                for p, vote in zip(fresh, votes, strict=True):
+                    p["reasoning_source"] = SOURCE
+                    p["factory_state_summary"] = {**p["factory_state_summary"], "specialist_vote": vote,
+                                                  "model_digest": self.qwen.digest}
+                    p["reason"] = f"Qwen3 specialist vote: {vote}. Candidate basis: {p['reason']}"
             all_proposals.extend(ag_props)
             self.latest_agent_status[ag.agent_name] = {
                 "agent_name": ag.agent_name,
@@ -86,15 +98,18 @@ class CoordinatorAgent:
             }
             return
 
+        # Fully validate the entire tick before logging or executing any action.
+        if self.qwen:
+            decisions_spec = self._decide_with_qwen(engine, all_proposals, now)
+        elif use_claude_api:
+            decisions_spec = self._decide_with_claude(engine, all_proposals, now)
+        else:
+            decisions_spec = self._resolve_conflicts_policy(engine, all_proposals, now)
+
         # Persist proposals
         base_idx = len(self.proposals_log)
         for idx, p in enumerate(all_proposals):
             self.proposals_log.append({"proposal_idx": base_idx + idx, "timestamp_hr": now, **p})
-
-        if use_claude_api:
-            decisions_spec = self._decide_with_claude(engine, all_proposals, now)
-        else:
-            decisions_spec = self._resolve_conflicts_policy(engine, all_proposals, now)
 
         accepted_count = 0
         rejected_count = 0
@@ -169,6 +184,40 @@ class CoordinatorAgent:
             "proposal_count": len(all_proposals),
             "last_updated_hr": now,
         }
+
+    @staticmethod
+    def _candidate(p):
+        return {"tool": p["proposed_action"], "observed": p["observation"][:180],
+                "args": {k: str(v)[:64] for k, v in p["action_params"].items() if k != "reason"},
+                "urgency": p["urgency_score"]}
+
+    def _decide_with_qwen(self, engine, proposals, now):
+        # Reuse simulator-priced options. No policy verdict or suggested winner goes to Qwen.
+        estimates = self._resolve_conflicts_policy(engine, proposals, now)
+        choices = []
+        for p, estimate in zip(proposals, estimates, strict=True):
+            candidate = {**self._candidate(p), "specialist": p["factory_state_summary"]["specialist_vote"]}
+            if "tradeoff" in estimate:
+                for key in ("a", "b"):
+                    option = estimate["tradeoff"][key]
+                    candidate[key.upper()] = [option["label"][:80], option["total"]]
+            choices.append(candidate)
+
+        votes = self.qwen.choose(self.agent_name, choices, coordinator=True)
+        decisions = []
+        for i, (vote, estimate) in enumerate(zip(votes, estimates, strict=True)):
+            approved, purpose = COORDINATOR_VOTES[vote]
+            specialist = choices[i]["specialist"]
+            action = "approve" if approved else "defer"
+            reason = f"Qwen3 specialist: {specialist}. Qwen3 Coordinator: {action} to {purpose}."
+            decision = {"proposal_index": i, "decision_status": "accepted" if approved else "rejected"}
+            if "tradeoff" in estimate:
+                tradeoff = {**estimate["tradeoff"], "winner": "a" if approved else "b"}
+                decision.update(conflict_group=estimate["conflict_group"], tradeoff=tradeoff)
+                reason += f" A costs ${tradeoff['a']['total']:,.2f} vs B ${tradeoff['b']['total']:,.2f}."
+            decision["coordinator_reason"] = reason
+            decisions.append(decision)
+        return decisions
 
     def _decide_with_claude(
         self, engine: SimulationEngine, proposals: List[Dict[str, Any]], now: float

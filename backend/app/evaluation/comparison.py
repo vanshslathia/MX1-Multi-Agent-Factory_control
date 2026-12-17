@@ -5,6 +5,7 @@ import numpy as np
 from scipy import stats
 
 from app.evaluation.synthetic import generate_plant, plant_digest
+from app.services.ollama import reasoning_source
 from app.evaluation.ai_runner import run_ai_episode
 from app.evaluation.monthly import MONTH_HOURS, monthly_orders, demand_digest
 from app.evaluation.baseline import run_rule_based_episode
@@ -149,7 +150,7 @@ def run_paired_evaluation(
         "start_seed": start_seed,
         "horizon_hours": horizon_hours,
         "ai_mode": ai_mode,
-        "reasoning_source": "claude_api" if ai_mode == "claude_live" else "local_policy_fallback",
+        "reasoning_source": reasoning_source(ai_mode),
         "summary": {
             "ai_avg_otif_pct": round(avg_ai_otif, 2),
             "rule_based_avg_otif_pct": round(avg_rb_otif, 2),

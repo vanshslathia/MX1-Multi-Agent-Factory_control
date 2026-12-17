@@ -51,9 +51,16 @@ export interface Benchmark {
   ai_mode: string;
 }
 
+export function providerLabel(mode?: string) {
+  if (mode === 'ollama_local') return 'Ollama · Qwen3 4B';
+  if (mode === 'claude_live') return 'Claude API';
+  if (mode === 'rule_based') return 'FIFO';
+  return 'Local policy';
+}
+
 export function benchmarkLabel(b: Benchmark) {
   return [b.horizon_hours === 720 ? '30 days · 720h' : b.horizon_hours + 'h', b.num_seeds + ' pairs', b.difficulty ?? 'reference',
-    b.ai_mode === 'claude_live' ? 'Claude' : 'Local', new Date(b.completed_at).toLocaleString(), b.evaluation_id.slice(5, 11)].join(' · ');
+    providerLabel(b.ai_mode), new Date(b.completed_at).toLocaleString(), b.evaluation_id.slice(5, 11)].join(' · ');
 }
 
 export const api = {
@@ -90,6 +97,7 @@ export const api = {
   getAgents: () => apiRequest<any>('/api/agents'),
   getAgentActivity: () => apiRequest<any>('/api/agents/activity'),
 
+  getOllama: () => apiRequest<{available:boolean; model:string; blocker?:string; digest?:string}>('/api/simulation/ollama'),
   getSimStatus: () => apiRequest<any>('/api/simulation/status'),
   startSim: (body: { seed: number; mode: string; horizon_hours: number; auto_run: boolean }) =>
     apiRequest<any>('/api/simulation/start', {
@@ -117,6 +125,7 @@ export const api = {
     }),
   getEvalProgress: () => apiRequest<any>('/api/simulation/evaluate/status'),
   getBenchmarks: () => apiRequest<Benchmark[]>('/api/simulation/benchmarks'),
+  getQwenExample: () => apiRequest<Benchmark>('/api/simulation/ollama/example'),
   getHoldout: () => apiRequest<any>('/api/simulation/holdout'),
   getEvalResults: (id = '') => apiRequest<any>('/api/simulation/results' + (id ? '?evaluation_id=' + encodeURIComponent(id) : '')),
 

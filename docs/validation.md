@@ -35,10 +35,10 @@ The same seed retains the underlying random variation. Quantities are rounded an
 
 ```powershell
 .\backend\.venv\Scripts\python.exe backend\verify_monthly.py data\validation\EVAL-3e9719971f794671ab3e7d7615d82666.zip
-.\backend\.venv\Scripts\python.exe backend\run_holdout.py
+.\backend\.venv\Scripts\python.exe backend\reproduce_holdout.py
 ```
 
-The first command audits the supplied archive offline. The second verifies the protocol hashes, simulates 50 pairs and checks the resulting ZIP in `output/holdout/`. Use the pinned requirements and a standard Python interpreter with assertions enabled. The suite checks generated inputs, arrivals, clocks, totals, closing reservations, non-overlapping machine blocks, constraint records, agent proposals matched to decisions and recomputed intervals. An agent action rejected by validation differs from an executed constraint breach.
+The first command audits the supplied archive offline. The second extracts the original local-policy code from the frozen Git revision into a temporary directory, verifies the protocol hashes, simulates 50 pairs and checks the resulting ZIP in `output/holdout/`. Use a full Git clone, the pinned requirements and a standard Python interpreter with assertions enabled. The old run_holdout.py intentionally refuses changed controller code. The new wrapper runs that same verifier against the exact pre-Ollama sources. [Qwen has its own separate synthetic example](ollama.md). The suite checks generated inputs, arrivals, clocks, totals, closing reservations, non-overlapping machine blocks, constraint records, agent proposals matched to decisions and recomputed intervals. An agent action rejected by validation differs from an executed constraint breach.
 
 All 50 pairs are included. The predeclared pass rule requires the lower bound of the OTIF difference above zero and the upper bound of the cost difference below zero, zero hard violations and 100 verified episodes. One seed contributes one paired difference. A reported mean uses all 50. Each 95% interval is the mean plus or minus the two-sided Student’s t critical value at 49 degrees of freedom times the sample standard deviation divided by √50. Tiny p-values are rounded in JSON.
 

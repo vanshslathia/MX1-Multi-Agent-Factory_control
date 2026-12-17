@@ -43,7 +43,9 @@ export interface SimulationStatus {
   preview?: boolean;
   run_id: string;
   seed: number;
-  mode: 'ai_multi_agent' | 'claude_live' | 'rule_based';
+  mode: 'ai_multi_agent' | 'ollama_local' | 'claude_live' | 'rule_based';
+  provider_error?: string | null;
+  model_calls?: Record<string, number>;
   reasoning_source: string;
   claude_status: ClaudeStatus;
   sim_time_hr: number;

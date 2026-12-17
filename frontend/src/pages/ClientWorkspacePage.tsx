@@ -1,3 +1,4 @@
+import { ProviderStatus } from '../components/ProviderStatus';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -54,6 +55,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
   const [runResult, setRunResult] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [provider, setProvider] = useState('ai_multi_agent');
   const [seed, setSeed] = useState(42);
   const [horizonHours, setHorizonHours] = useState(48);
 
@@ -170,7 +172,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
       const res = await api.runClientDigitalTwin({
         seed,
         horizon_hours: horizonHours,
-        ai_mode: 'ai_multi_agent',
+        ai_mode: provider,
       });
       runs.record(res, config.company_name, scenario);
       setRunResult(res);
@@ -780,6 +782,16 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                 Horizon (h):
                 <input type="number" min={12} max={120} value={horizonHours} onChange={(e) => setHorizonHours(Number(e.target.value))} className="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-1 font-mono" />
               </label>
+              <label className="flex flex-wrap items-center gap-1.5 text-slate-300">
+                Simulation provider
+                <select aria-label="Simulation provider" value={provider} disabled={busy} onChange={e => setProvider(e.target.value)}
+                  className="rounded-lg border border-slate-700 bg-slate-950 p-2">
+                  <option value="ai_multi_agent">Local policy</option>
+                  <option value="ollama_local">Ollama · Qwen3 4B</option>
+                  <option value="claude_live">Claude API (Requires Key)</option>
+                </select>
+              </label>
+              <ProviderStatus mode={provider} busy={busy}/>
               <button
                 onClick={handleRunSimulation}
                 disabled={busy}

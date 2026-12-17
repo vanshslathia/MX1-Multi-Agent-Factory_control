@@ -1,9 +1,10 @@
+import { providerLabel } from '../services/api';
 import { useMemo, useState } from 'react';
 import { Download, Pin } from 'lucide-react';
 import { KPIs, SimulationStatus } from '../types/mx1';
 
 type Summary = {
-  number: number; company: string; title: string; id: string; seed: number; hours: number;
+  mode?: string; number: number; company: string; title: string; id: string; seed: number; hours: number;
   ai: KPIs; baseline: KPIs; conflicts: number;
 };
 type History = { last?: Summary; previous?: Summary; pin?: Summary };
@@ -27,7 +28,7 @@ export function useClientRuns(userId: number, sharedDemo: boolean) {
     const {run_id, seed, horizon_hours} = res.active_run;
     const number = (history.last?.number ?? 0) + 1;
     save({ ...history, previous: history.last, last: {
-      number, company, title: title.trim() || company, id: run_id, seed, hours: horizon_hours,
+      number, company, mode: res.active_run.mode, title: title.trim() || company, id: run_id, seed, hours: horizon_hours,
       ai: res.ai_kpis, baseline: res.baseline_kpis, conflicts: res.conflicts_resolved.length,
     }});
   }
@@ -78,7 +79,7 @@ function report(run: Summary) {
   <body><article>MX1 &nbsp; / &nbsp; EXECUTIVE SUMMARY<h1>${escape(run.company)}</h1>
   Run #${run.number} · ${escape(run.title)} · Seed ${run.seed} · ${run.hours} simulated hours · ${run.ai.total_orders} orders</article>
   <h2>${savings < 0 ? 'Additional cost' : 'Cost savings'} of ${usd.format(Math.abs(savings))}</h2>
-  <p>Local agents resolved ${run.conflicts} conflicts. The simulation recorded ${run.ai.hard_constraint_violations} constraint violations under agent control.</p>
+  <p>${escape(providerLabel(run.mode))} agents resolved ${run.conflicts} conflicts. The simulation recorded ${run.ai.hard_constraint_violations} constraint violations under agent control.</p>
   <table><thead><tr><th>Measure</th><th>Rule-based</th><th>Local agents</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table>
   <p>Change is local agents minus rule-based. Percentage changes are in percentage points (pp). Lower cost, defects and downtime are preferable.</p>
   <small>${escape(run.id)} · Simulated estimates in USD. Both runs use the same starting configuration and seed. Actual results may differ.</small></body></html>`, 'text/html;charset=utf-8');
@@ -90,7 +91,7 @@ export function ClientRuns({ runs }: { runs: ReturnType<typeof useClientRuns> })
   if (!last) return null;
   const pinned = pin?.id === last.id;
   const before = pinned ? previous : pin ?? previous;
-  const describe = (r: Summary) => `#${r.number} · ${r.title} · seed ${r.seed} · ${r.hours}h · ${r.ai.total_orders} orders`;
+  const describe = (r: Summary) => `#${r.number} · ${r.title} · ${providerLabel(r.mode)} · seed ${r.seed} · ${r.hours}h · ${r.ai.total_orders} orders`;
   return <section className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3 text-xs">
     <div className="flex gap-3 flex-wrap items-center">
       <h3 className="font-semibold text-base mr-auto">{before ? `Run #${before.number} vs Run #${last.number}` : 'Run #1 · Scenario comparison'}</h3>

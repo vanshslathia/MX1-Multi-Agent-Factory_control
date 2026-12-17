@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.evaluation.archive import list_evaluations, read_episode, read_report
 from app.config import PROJECT_ROOT
+from app.services import ollama
 import json
 from app.evaluation.metrics import compute_kpis
 from app.models.db_models import (
@@ -266,6 +267,7 @@ def get_agents(plant: SimulationManager = Depends(get_plant)):
 
     return {
         "mode": plant.active_mode,
+        "model_calls": dict(plant.coordinator.qwen.calls) if plant.coordinator and plant.coordinator.qwen else {},
         "claude_status": claude_status,
         "agents": agents_list,
         "recent_decisions": decisions,
@@ -296,6 +298,11 @@ def get_agent_activity(plant: SimulationManager = Depends(get_plant)):
 
 
 # ---------------- Simulation ----------------
+@router.get("/simulation/ollama")
+def ollama_status(_: User = Depends(get_current_user)):
+    return ollama.status()
+
+
 @router.post("/simulation/start")
 def start_simulation(body: SimulationStartRequest, plant: SimulationManager = Depends(get_plant)):
     try:
@@ -369,8 +376,21 @@ def benchmarks(plant: SimulationManager = Depends(get_plant)):
     return list_evaluations(plant.benchmark_dir)
 
 
+QWEN_EXAMPLE_DIR = PROJECT_ROOT / "data" / "examples"
+QWEN_EXAMPLE_ID = "EVAL-9ccf094c3e914bf78d3e6a9d7d606933"
 HOLDOUT_DIR = PROJECT_ROOT / "data" / "validation"
 HOLDOUT_ID = "EVAL-3e9719971f794671ab3e7d7615d82666"
+
+
+@router.get("/simulation/ollama/example")
+def ollama_example(_: User = Depends(get_current_user)):
+    """The recorded synthetic demo is separate from both practice and the frozen test."""
+    try:
+        report = read_report(QWEN_EXAMPLE_ID, QWEN_EXAMPLE_DIR)
+    except FileNotFoundError:
+        raise HTTPException(404, "Qwen example archive missing")
+    return {key: report[key] for key in ("evaluation_id", "start_seed", "num_seeds",
+                                        "ai_mode", "horizon_hours", "completed_at")}
 
 
 @router.get("/simulation/holdout")
@@ -504,7 +524,11 @@ def replay_simulation_run(
 ):
     if run_id.startswith("EVAL-"):
         try:
-            directory = HOLDOUT_DIR if run_id.startswith(HOLDOUT_ID + "-") else plant.benchmark_dir
+            directory = plant.benchmark_dir
+            if run_id.startswith(HOLDOUT_ID + "-"):
+                directory = HOLDOUT_DIR
+            elif run_id.startswith(QWEN_EXAMPLE_ID + "-"):
+                directory = QWEN_EXAMPLE_DIR
             return read_episode(run_id, directory)
         except (FileNotFoundError, KeyError):
             raise HTTPException(status_code=404, detail="Benchmark episode not found")
@@ -540,6 +564,7 @@ def replay_simulation_run(
                 "decision_id": d.id,
                 "timestamp_hr": d.timestamp_hr,
                 "agent_name": d.agent_name,
+                "reasoning_source": d.reasoning_source,
                 "observation": p.observation if p else "",
                 "proposed_action": d.proposed_action,
                 "action_params": d.action_params,

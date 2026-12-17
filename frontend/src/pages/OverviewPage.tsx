@@ -53,7 +53,7 @@ export const OverviewPage: React.FC<{ onRefreshGlobal: () => void }> = () => {
           <h1 className="text-2xl font-bold text-slate-100">Executive Control Tower Overview</h1>
           <p className="text-sm text-slate-400">
             Run <span className="font-mono text-cyan-400">{data.run_id}</span> · Seed {data.seed} · Mode:{' '}
-            <span className="text-slate-200 font-medium">{data.reasoning_source}</span>
+            <span className="text-slate-200 font-medium">{data.mode === 'ollama_local' ? 'Ollama · Qwen3 4B' : data.reasoning_source}</span>
           </p>
         </div>
         {data.mode === 'ai_multi_agent' && !data.claude_status?.claude_available && (

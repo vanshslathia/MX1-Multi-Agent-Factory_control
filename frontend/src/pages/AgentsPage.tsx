@@ -1,7 +1,7 @@
 import { useRun } from '../services/watch';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Bot, CheckCircle2, GitMerge, ShieldCheck, XCircle } from 'lucide-react';
-import { api } from '../services/api';
+import { api, providerLabel } from '../services/api';
 import { Tradeoff } from '../components/Tradeoff';
 import { AgentSummary, DecisionRecord } from '../types/mx1';
 import { StatusBadge } from '../components/StatusBadge';
@@ -31,11 +31,20 @@ export const AgentsPage: React.FC = () => {
           </p>
         </div>
         <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-cyan-400">
-          Mode: {data.mode}
+          {providerLabel(data.mode)}
         </span>
       </div>
 
-      <div
+      {data.mode === 'ollama_local' ? (
+        <section aria-label="Qwen inference" className="rounded-xl border border-cyan-800 bg-cyan-950/30 text-cyan-100 p-4 text-sm space-y-2">
+          <h2 className="font-semibold">Qwen3 4B · Local decisions</h2>
+          <p className="text-xs text-slate-300">Local rules generate candidate tools. Qwen votes as each specialist, then reviews the choices as Coordinator. The simulator validates approved actions.</p>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(data.model_calls ?? {}).map(([role, n]) => <span className="bg-slate-950 text-cyan-200 px-2 py-1 rounded-md text-xs" key={role}>{role} · {String(n)} calls</span>)}
+            {!Object.keys(data.model_calls ?? {}).length && <span>No model calls yet.</span>}
+          </div>
+        </section>
+      ) : data.mode === 'claude_live' && <div
         className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
           claude?.claude_available
             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
@@ -49,7 +58,7 @@ export const AgentsPage: React.FC = () => {
           </span>{' '}
           {claude?.blocker || 'Live Anthropic Claude Messages API tool-calling active.'}
         </div>
-      </div>
+      </div>}
 
       <section className="space-y-3">
         <h2 className="font-semibold">Coordinator trade-offs · {conflicts.length}</h2>

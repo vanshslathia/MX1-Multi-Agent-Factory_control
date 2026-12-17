@@ -1,5 +1,6 @@
 from typing import Any, Dict, Optional
 from app.agents.claude_adapter import ClaudeAdapter
+from app.services.ollama import MODE, Qwen, reasoning_source
 from app.agents.coordinator_agent import CoordinatorAgent
 from app.evaluation.metrics import compute_kpis
 from app.evaluation.monthly import FORECAST_HOURS, MONTH_HOURS, monthly_orders
@@ -21,7 +22,7 @@ def run_ai_episode(
         raise RuntimeError(claude.status()["blocker"])
 
     rid = run_id or f"AI-S{seed}"
-    coordinator = CoordinatorAgent(claude)
+    coordinator = CoordinatorAgent(claude, qwen=Qwen() if mode == MODE else None)
 
     def _callback(eng: SimulationEngine) -> None:
         coordinator.tick(eng, use_claude_api=use_claude_api)
@@ -48,7 +49,7 @@ def run_ai_episode(
         "run_id": rid,
         "seed": seed,
         "mode": mode,
-        "reasoning_source": "claude_api" if use_claude_api else "local_policy_fallback",
+        "reasoning_source": reasoning_source(mode),
         "kpis": kpis,
         "proposals": coordinator.proposals_log,
         "decisions": coordinator.decisions_log,

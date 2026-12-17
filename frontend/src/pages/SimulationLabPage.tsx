@@ -1,3 +1,5 @@
+import { ProviderStatus } from '../components/ProviderStatus';
+import { providerLabel } from '../services/api';
 import React, { useEffect, useState } from 'react';
 import { FlaskConical, Pause, Play, RotateCcw, StepForward, Zap } from 'lucide-react';
 import { api } from '../services/api';
@@ -43,7 +45,7 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
         num_seeds: 50,
         start_seed: 1, difficulty,
         horizon_hours: duration,
-        ai_mode: mode === 'claude_live' ? 'claude_live' : 'ai_multi_agent',
+        ai_mode: mode === 'rule_based' ? 'ai_multi_agent' : mode,
       });
       setEvalProg(p);
     } catch (e: any) {
@@ -85,17 +87,22 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
             <div>
               <label className="block text-slate-400 mb-1.5">Control Mode</label>
               <select
+                aria-label="Control Mode" disabled={busy}
                 value={mode}
                 onChange={(e) => setMode(e.target.value as any)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100"
               >
                 <option value="ai_multi_agent">AI Multi-Agent (Policy Fallback)</option>
+                <option value="ollama_local">Ollama · Qwen3 4B (Local)</option>
                 <option value="rule_based">Rule-Based Baseline (FIFO + Fixed PM)</option>
                 <option value="claude_live">Live Claude API (Requires Key)</option>
               </select>
             </div>
           </div>
 
+          <ProviderStatus mode={mode} busy={busy} />
+          {status?.provider_error && <p className="text-rose-300 text-xs">{status.provider_error}</p>}
+          {status && status.mode !== mode && <p className="text-xs text-amber-200">Use Reset Interactive or Run Full to apply the new control mode. Steps and shocks affect the current run.</p>}
           {status?.preview && !status.kpis.total_orders && (
             <p className="text-sm text-cyan-300">Add and save orders in Client Data &amp; AI Journey to start your simulation.</p>
           )}
@@ -129,7 +136,7 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
               <StepForward className="w-4 h-4" /> Step +4h
             </button>
             <button
-              disabled={busy || !status || status.preview || status.completed}
+              disabled={busy || !status || status.preview || status.completed || Boolean(status.provider_error)}
               onClick={() => { setPlaying(false); execute(status?.paused ? api.resumeSim : api.pauseSim); }}
               className="px-3.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium flex items-center gap-1.5"
             >
@@ -213,9 +220,11 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
               <option value="stress">Stress · larger batches, less stock</option>
             </select>
           </label>
+          <p className="text-sm text-cyan-200">Comparison · {providerLabel(mode === 'rule_based' ? 'ai_multi_agent' : mode)} vs FIFO</p>
+          {mode === 'ollama_local' && <p className="text-xs text-amber-300">50 live Qwen runs can take hours or days. Try Reset Interactive first. The held-out report uses the original local policy.</p>}
           <p className="text-xs text-slate-400">Practice seeds 1–50. Generated plants vary stock, wear, suppliers, recipes, shifts and orders. The separate held-out test is in Performance Comparison.</p>
           <p className="text-xs text-slate-400">
-            {duration === 720 ? '30 continuous days per run with new orders every day and a 24-hour forecast. Allow a few minutes for all 100 runs.' : 'Two days per run for a quick comparison.'}
+            {duration === 720 ? '30 continuous days per run with new orders every day and a 24-hour forecast. Run time depends on the selected provider.' : 'Two days per run for a quick comparison.'}
             {' '}Completed pairs are saved for Performance Comparison and Decision History &amp; Replay.
           </p>
           <button

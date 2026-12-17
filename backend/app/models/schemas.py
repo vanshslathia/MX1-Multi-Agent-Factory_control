@@ -108,7 +108,7 @@ class ClientFactoryBulkUpdate(BaseModel):
 class ClientRunRequest(BaseModel):
     seed: int = Field(default=42, ge=0)
     horizon_hours: float = Field(default=48.0, ge=8.0, le=168.0)
-    ai_mode: Literal["ai_multi_agent", "claude_live"] = "ai_multi_agent"
+    ai_mode: Literal["ai_multi_agent", "ollama_local", "claude_live"] = "ai_multi_agent"
 
 
 class UserResponse(BaseModel):
@@ -133,7 +133,7 @@ class MachineUpdateRequest(BaseModel):
 
 class SimulationStartRequest(BaseModel):
     seed: int = Field(default=42, ge=0)
-    mode: Literal["ai_multi_agent", "claude_live", "rule_based"] = "ai_multi_agent"
+    mode: Literal["ai_multi_agent", "ollama_local", "claude_live", "rule_based"] = "ai_multi_agent"
     horizon_hours: float = Field(default=48.0, ge=8.0, le=168.0)
     auto_run: bool = True
 
@@ -161,7 +161,7 @@ class EvaluationRequest(BaseModel):
     num_seeds: int = Field(default=50, ge=5, le=100)
     start_seed: int = Field(default=1, ge=0)
     horizon_hours: float = Field(default=48.0, ge=12.0, le=720.0)
-    ai_mode: Literal["ai_multi_agent", "claude_live"] = "ai_multi_agent"
+    ai_mode: Literal["ai_multi_agent", "ollama_local", "claude_live"] = "ai_multi_agent"
 
     @field_validator("horizon_hours")
     @classmethod

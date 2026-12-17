@@ -55,7 +55,17 @@ backend/.venv/bin/python backend/start_demo.py
 Open **[localhost:8010](http://127.0.0.1:8010)**, click **Client Journey** to fill the demo credentials, then **Sign In to Control Tower**. Operator and Admin open the executive dashboard. Press `Ctrl+C` in the terminal to stop the server.
 
 > [!IMPORTANT]
-> This is a local proof of concept. The demo uses `backend/mx1_demo.db`. The three built-in accounts share the demo plant. **Client Sign Up** opens a separate factory for each registered account with no orders, stock, alerts or run history. Equipment, product recipes and reorder settings are provided. Presets replace inputs in the current factory only. Use sample data only. The published results use programmed local policies. The optional Claude integration was not used in these experiments.
+> This is a local proof of concept. The demo uses `backend/mx1_demo.db`. The three built-in accounts share the demo plant. **Client Sign Up** opens a separate factory for each registered account with no orders, stock, alerts or run history. Equipment, product recipes and reorder settings are provided. Presets replace inputs in the current factory only. Use sample data only. The held-out monthly results use programmed local policies. The optional Claude integration was not used in these experiments.
+
+## Run Qwen3 4B locally
+
+**[Ollama setup, test results and presentation guide](docs/ollama.md)** · [Download the 48-hour example with both replays](data/examples/EVAL-9ccf094c3e914bf78d3e6a9d7d606933.zip)
+
+In **Simulation Lab**, choose **Ollama · Qwen3 4B (Local)** and **Reset Interactive**. The same provider is available in Step 2 of **Client Data & AI Journey**. MX1 generates eligible tool calls. Qwen votes separately for the four specialists and makes the Coordinator’s decision. The simulator checks each approved tool. Claude remains an optional external provider. The default is the original local policy.
+
+For an instant walkthrough open **Decision History & Replay → Replay Qwen3 4B**, then **Replay matched FIFO**. This synthetic 48-hour example uses seed 42. The historical video and 50-month test describe the original local policy. No 50-month performance claim is made for Qwen.
+
+![Qwen chooses service during a live synthetic M2 shock](docs/screenshots/ollama-local-votes.png)
 
 ## AI4I maintenance check
 
@@ -267,6 +277,8 @@ flowchart LR
     API --> R["Frozen synthetic reports and logs"]
     T -->|Observations| S["Maintenance · Quality<br/>Scheduling · Materials"]
     S -->|Proposals| C["Coordinator"]
+    Q["Optional Qwen3 4B via local Ollama"] -->|Specialist votes| S
+    Q -->|Approve or defer| C
     C -->|Tool request| V{"Permissions and<br/>plant constraints"}
     V -->|Allowed| T
     V -->|Outcome| L["Decision history"]
@@ -298,17 +310,17 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run test:e2e
 ```
 
-**Recorded checks** · [33 backend tests and 8 Chrome workflows passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
+**Recorded checks** · [48 backend tests and 10 Chrome workflows including the optional live Ollama test passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
 
 <details>
 <summary><strong>Reproduce the monthly results or audit the published archive</strong></summary>
 
 ```powershell
-.\backend\.venv\Scripts\python.exe backend\run_holdout.py
+.\backend\.venv\Scripts\python.exe backend\reproduce_holdout.py
 .\backend\.venv\Scripts\python.exe backend\verify_monthly.py data\validation\EVAL-3e9719971f794671ab3e7d7615d82666.zip
 ```
 
-The first command creates a new archive. The second verifies the included reference archive. Substitute the new ZIP path to verify your own run. The [audit guide](docs/validation.md) describes the inputs, decision records and checks.
+The first command uses the frozen Git revision to create a new archive. It requires the full repository history. The second verifies the included reference archive. Substitute the new ZIP path to verify your own run. The [audit guide](docs/validation.md) describes the inputs, decision records and checks.
 
 </details>
 

@@ -65,7 +65,7 @@ export const Layout: React.FC<LayoutProps> = ({
   React.useEffect(() => { document.querySelector('main')?.scrollTo(0, 0); }, [activePage]);
   const violations = simStatus?.kpis.hard_constraint_violations;
   const modeLabel =
-    simStatus?.mode === 'claude_live'
+    simStatus?.mode === 'ollama_local' ? 'Ollama · Qwen3 4B' : simStatus?.mode === 'claude_live'
       ? 'Live Claude API'
       : simStatus?.mode === 'rule_based'
       ? 'Rule-Based Baseline'

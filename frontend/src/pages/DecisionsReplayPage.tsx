@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Tradeoff } from '../components/Tradeoff';
 import { History, PlayCircle } from 'lucide-react';
-import { api, benchmarkLabel, Benchmark } from '../services/api';
+import { api, benchmarkLabel, Benchmark, providerLabel } from '../services/api';
 import { DecisionRecord } from '../types/mx1';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -19,9 +19,12 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([api.getBenchmarks(), api.getHoldout().catch(() => null)])
-      .then(([rows, test]) => {
-        if (!cancelled) setArchives(test ? [...rows, {...test, difficulty: 'Held-out test'}] : rows);
+    Promise.all([api.getBenchmarks(), api.getHoldout().catch(() => null), api.getQwenExample().catch(() => null)])
+      .then(([rows, test, example]) => {
+        if (cancelled) return;
+        if (test) rows.push({...test, difficulty: 'Held-out test'});
+        if (example) rows.push({...example, difficulty: 'Qwen example'});
+        setArchives(rows);
       })
       .catch(e => {if (!cancelled) setError(e.message)});
     return () => { cancelled = true; };
@@ -57,6 +60,7 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
     (!selectedAgent || d.agent_name === selectedAgent) && (!selectedStatus || d.decision_status === selectedStatus)
   ).reverse() : decisions;
 
+  const example = archives.find(b => b.difficulty === 'Qwen example');
   const currentStep = replay?.timeline?.[replayIdx];
 
   return (
@@ -68,6 +72,13 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
         </p>
       </div>
 
+      {example && <div className="flex flex-wrap gap-3 items-center text-xs">
+        <span className="text-slate-400">Recorded synthetic example · Seed {example.start_seed} · 48h</span>
+        {['AI', 'RB'].map(side => <button key={side} className="text-cyan-300 underline" onClick={() => {
+          setSelectedAgent(''); setSelectedStatus('');
+          setSelectedRun(example.evaluation_id + '-' + side + '-S' + example.start_seed);
+        }}>{side === 'AI' ? 'Replay Qwen3 4B' : 'Replay matched FIFO'}</button>)}
+      </div>}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap gap-3 text-xs">
         <select
           aria-label="Replay run"
@@ -78,7 +89,7 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
           <option value="">All recent interactive runs</option>
           {runs.map((r) => (
             <option key={r.run_id} value={r.run_id}>
-              {r.run_id} (Seed {r.seed} · {r.mode})
+              {r.run_id} (Seed {r.seed} · {providerLabel(r.mode)})
             </option>
           ))}
           {archives.map(b => <optgroup key={b.evaluation_id} label={benchmarkLabel(b)}>
@@ -130,6 +141,7 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
       </div>}
       {replay?.events?.filter((e: any) => e.event_type === 'disruption').map((e: any, i: number) =>
         <p key={i} className="text-xs text-amber-300">{e.timestamp_hr}h · {e.message}</p>)}
+      {replay?.run?.mode === 'ollama_local' && <p className="text-sm text-cyan-300">Ollama · Qwen3 4B · Local replay</p>}
       {currentStep?.tradeoff && <Tradeoff decision={currentStep} />}
       {replay && replay.timeline?.length > 0 && (
         <div className="bg-slate-900 border border-cyan-500/30 rounded-xl p-5 space-y-4">
