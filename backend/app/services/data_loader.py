@@ -26,7 +26,7 @@ def load_json_file(relative_path: str) -> Dict[str, Any]:
         return json.load(fh)
 
 
-def seed_initial_database(db: Session) -> None:
+def seed_initial_database(db: Session, *, demo: bool = True) -> None:
     # Seed demo users if none exist; also ensure client demo user exists
     existing_emails = {u.email for u in db.query(User).all()}
     demo_users = [
@@ -34,7 +34,7 @@ def seed_initial_database(db: Session) -> None:
         ("operator@mx1-factory.local", "Plant Control Operator", "operator", "MX1Control!2026"),
         ("admin@mx1-factory.local", "Factory Operations Director", "admin", "MX1Admin!2026"),
     ]
-    for email, full_name, role, pwd in demo_users:
+    for email, full_name, role, pwd in (demo_users if demo else []):
         if email not in existing_emails:
             db.add(
                 User(
@@ -50,7 +50,7 @@ def seed_initial_database(db: Session) -> None:
         db.add(
             FactorySettingsRecord(
                 id=1,
-                company_name="MX1 Precision Manufacturing",
+                company_name="MX1 Precision Manufacturing" if demo else "",
                 defect_hold_threshold_pct=6.0,
                 initial_quality_alerts=[],
             )
@@ -78,6 +78,8 @@ def seed_initial_database(db: Session) -> None:
             db.add(Supplier(**s))
         db.flush()
         for mat in mat_data["materials"]:
+            if not demo:
+                mat["initial_stock"] = 0
             db.add(InventoryItem(**mat))
         db.flush()
 
@@ -117,7 +119,7 @@ def seed_initial_database(db: Session) -> None:
             db.add(EmployeeRoster(**emp))
         db.flush()
 
-    if db.query(ProductionOrderRecord).count() == 0:
+    if demo and db.query(ProductionOrderRecord).count() == 0:
         order_data = load_json_file("synthetic/orders.json")
         for o in order_data["orders"]:
             db.add(ProductionOrderRecord(**o))

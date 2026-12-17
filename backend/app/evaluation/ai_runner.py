@@ -13,6 +13,7 @@ def run_ai_episode(
     run_id: Optional[str] = None,
     machine_overrides: Optional[Dict[str, Dict[str, Any]]] = None,
     order_book: list[dict] | None = None,
+    factory_config: dict | None = None,
 ) -> Dict[str, Any]:
     claude = ClaudeAdapter()
     use_claude_api = mode == "claude_live"
@@ -25,10 +26,11 @@ def run_ai_episode(
     def _callback(eng: SimulationEngine) -> None:
         coordinator.tick(eng, use_claude_api=use_claude_api)
 
-    if horizon_hours == MONTH_HOURS and order_book is None:
+    if horizon_hours == MONTH_HOURS and order_book is None and factory_config is None:
         order_book = monthly_orders(seed)
     engine = SimulationEngine(
         order_book=order_book,
+        factory_config=factory_config,
         forecast_hours=FORECAST_HOURS if horizon_hours == MONTH_HOURS else float("inf"),
         run_id=rid,
         seed=seed,

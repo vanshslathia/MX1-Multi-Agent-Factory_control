@@ -1,0 +1,50 @@
+{
+  "name": "MX1 local policy holdout v1",
+  "development_seeds": [
+    1,
+    50
+  ],
+  "settings": {
+    "start_seed": 73001,
+    "num_seeds": 50,
+    "horizon_hours": 720,
+    "difficulty": "standard",
+    "ai_mode": "ai_multi_agent"
+  },
+  "design": "Synthetic paired months. Both controllers receive identical generated inputs and seeds.",
+  "success": "Lower OTIF difference bound above zero, upper cost difference bound below zero, zero hard violations and all 100 replay logs verified.",
+  "intervals": "Two-sided 95% paired Student t intervals. Agent minus FIFO. Report every pair.",
+  "disclosure": "No Claude, client data, interventions, seed filtering or tuning on these results.",
+  "sha256": {
+    "backend/app/agents/agent_tools.py": "9b70756ae5c69fb3dcc08d45782de09c0df22b19b4b32b0514c208511bfad7cb",
+    "backend/app/agents/claude_adapter.py": "20d8820510b52075fb8527647aa15713d502a270f4873fc12663a3d4cb009ea6",
+    "backend/app/agents/coordinator_agent.py": "7f6283f57d61a8feef37a000eb175721fcd47a10872ddf777ee3fba7fc382439",
+    "backend/app/agents/maintenance_agent.py": "0215432f6c055d4cbdfb26e17c1465c2cd826ad7b7fa76484db50807d8cc89cd",
+    "backend/app/agents/materials_agent.py": "9e4ab952bb302d55aeb9f504b8553bd6cf5121e4151e9ee6dcf448e574527884",
+    "backend/app/agents/quality_agent.py": "bffc78dd2ec18f26981cb4884b49ddb241653e4a12a2de71e9d32088d1fb61a1",
+    "backend/app/agents/scheduling_agent.py": "e2a7f6ae660e0719acdcc60ca0b5753e44ad0e5c37e62c6fa8ae672f44561b53",
+    "backend/app/config.py": "373b1d984f77ba15978c6a347f4492051e9be652266534c9caeb169217193e64",
+    "backend/app/evaluation/ai_runner.py": "89e94f418e3d94e0ca2e0bf7c5a25471fdece4b717a9c140ba0d7f1e2682c447",
+    "backend/app/evaluation/archive.py": "0756a7c398864d0142848cd5a79a223b43edc426614ee58aa4739ca1ded507b3",
+    "backend/app/evaluation/baseline.py": "b0f5c0e74f87d2fc82104fbdf899a5f71c51c6b825ed1af632d067dd3f217b2d",
+    "backend/app/evaluation/comparison.py": "abb24ca068a833e624fd8af5dd46eda032c388c06d334cadfa1b71625e18bee7",
+    "backend/app/evaluation/metrics.py": "58417cf82d3cdfa89ef0cc5f077c922c1521365c8dff1e7e2f7e9457330e2e17",
+    "backend/app/evaluation/monthly.py": "9c14eb177559c102fa47db587acceb08ffa044db53a73344c19d61646afe4023",
+    "backend/app/evaluation/synthetic.py": "b9a26f3f13df8dfaeb33636e268715572a4b3050a2e7f516f04428a2b130a2ca",
+    "backend/app/services/data_loader.py": "ba9131abfc75dd94898723b64a59f9068809e8fdc7d45d460cfccbfa1f897ca6",
+    "backend/app/simulator/events.py": "ffde7c8d9f4e531cd5999e4a9cf7e4ba986d12e9f55436096f2173a3ff419b1e",
+    "backend/app/simulator/factory.py": "37402b466ba1cdd4d0e2877745d6f9a7198943c49b3caf93069c779c7f70a1a2",
+    "backend/app/simulator/inventory.py": "d6b356b558771405c5f3bc4bcbaa31948c9c5cb088a9970632d55f7288008e8f",
+    "backend/app/simulator/machine.py": "afa6ee3906871d65e1cd5f0355642747812b73fc178d3c901bf7a8047894d261",
+    "backend/app/simulator/production_line.py": "365e4f697c3e7df2050f3aa8bd26f7a99a8abab9ca604d27ce1c5d5992341fcd",
+    "backend/app/simulator/simulation_engine.py": "1a9acb37c7752c8b8a0e3d12465e2a0bc89d96e6afb31a5d47e785095862296c",
+    "backend/requirements.txt": "7782fb6b079dbb270d8b86644572c20e3797ea3a5eb2d37cb8dff585ee6e2178",
+    "backend/run_holdout.py": "bccf7fa812d03422777dacb501f0ab31d98d1c2bb47c49f5bd69b25fec208b8b",
+    "backend/verify_monthly.py": "b142c2fafb13e0d883a18e05184d28e0ad187a567a22ab08d017f2b8b9bb4e5a",
+    "data/synthetic/employee_rosters.json": "c4c4edf758a4e2c46403cd00994966e39f5c404bd6ed64ad1151bf25f5ff92fb",
+    "data/synthetic/machines_config.json": "e3ac858b3db1fa9b8677111c87abccb3a255ae49e23564738208b1a446ce6bae",
+    "data/synthetic/materials_suppliers.json": "41dc4b773b771eef687e62f6b27ee7d91f132fc8533fca7217810ff3c6e08dbd",
+    "data/synthetic/orders.json": "adbbb1e2c43df1ffb9745d065ec9dd43e6c8772a3e8dea917d832cbab9c94caa",
+    "data/synthetic/products_bom.json": "703f529f9b91648a0861cd3faed309b6d8427946122982510ed711cc59024c95"
+  }
+}

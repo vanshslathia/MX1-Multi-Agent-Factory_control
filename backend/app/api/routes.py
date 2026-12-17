@@ -24,11 +24,13 @@ from app.models.schemas import (
     LoginRequest,
     MachineUpdateRequest,
     RegisterRequest,
+    SensorReading,
     SimulationStartRequest,
     SimulationStepRequest,
     TokenResponse,
     UserResponse,
 )
+from app.services.ai4i import classify, machine_check, public_report
 from app.services.bulk_import import MAX_BYTES, parse_preview
 from app.services.auth_service import create_access_token, get_current_user, hash_password, verify_password
 from app.services.client_service import (
@@ -37,7 +39,8 @@ from app.services.client_service import (
     load_factory_config_from_db,
     save_client_bulk_config,
 )
-from app.services.simulation_manager import sim_manager
+from app.services.simulation_manager import SimulationManager, sim_manager
+from app.services.workspaces import get_plant, get_plant_db
 
 router = APIRouter(prefix="/api")
 
@@ -93,9 +96,9 @@ def me(user: User = Depends(get_current_user)):
 
 # ---------------- Factory ----------------
 @router.get("/factory/overview")
-def factory_overview(_: User = Depends(get_current_user)):
-    status = sim_manager.get_status()
-    eng = sim_manager.engine
+def factory_overview(plant: SimulationManager = Depends(get_plant)):
+    status = plant.get_status()
+    eng = plant.engine
     assert eng is not None
     orders = list(eng.factory.orders.values())
     active_orders = sum(1 for o in orders if o.status in ("Queued", "In Progress", "Ready to Dispatch"))
@@ -112,14 +115,14 @@ def factory_overview(_: User = Depends(get_current_user)):
 
 
 @router.get("/factory/machines")
-def factory_machines(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_machines(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
     return {
         "run_id": eng.run_id,
         "sim_time_hr": round(float(eng.env.now), 2),
-        "machines": [m.to_dict() for m in eng.factory.machines.values()],
+        "machines": [dict(m.to_dict(), ai4i=machine_check(m)) for m in eng.factory.machines.values()],
         "events": [e.to_dict() for e in eng.events if e.machine_id is not None][-40:][::-1],
     }
 
@@ -128,8 +131,8 @@ def factory_machines(_: User = Depends(get_current_user)):
 def update_machine_config(
     machine_id: str,
     body: MachineUpdateRequest,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     mc = db.query(MachineConfig).filter(MachineConfig.machine_id == machine_id).first()
     if not mc:
@@ -144,8 +147,8 @@ def update_machine_config(
         mc.base_processing_time_min_per_unit = body.base_processing_time_min_per_unit
     db.commit()
 
-    if sim_manager.engine and machine_id in sim_manager.engine.factory.machines:
-        ms = sim_manager.engine.factory.machines[machine_id]
+    if plant.engine and machine_id in plant.engine.factory.machines:
+        ms = plant.engine.factory.machines[machine_id]
         if body.name is not None:
             ms.name = body.name
         if body.production_capacity_units_per_hr is not None:
@@ -156,17 +159,17 @@ def update_machine_config(
 
 
 @router.get("/factory/lines")
-def factory_lines(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_lines(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
     return {"lines": [l.to_dict() for l in eng.factory.lines.values()]}
 
 
 @router.get("/factory/orders")
-def factory_orders(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_orders(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
     orders = [o.to_dict() for o in eng.factory.orders.values()]
     reschedule_events = [e.to_dict() for e in eng.events if e.event_type == "order_rescheduled"][::-1]
@@ -176,9 +179,9 @@ def factory_orders(_: User = Depends(get_current_user)):
 
 
 @router.get("/factory/inventory")
-def factory_inventory(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_inventory(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
     mats = [m.to_dict() for m in eng.factory.inventory.materials.values()]
     return {
@@ -191,9 +194,9 @@ def factory_inventory(_: User = Depends(get_current_user)):
 
 
 @router.get("/factory/quality")
-def factory_quality(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_quality(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
     kpis = compute_kpis(eng)
     held_lots = [o.to_dict() for o in eng.factory.orders.values() if o.lot_status == "Held"]
@@ -206,16 +209,27 @@ def factory_quality(_: User = Depends(get_current_user)):
     }
 
 
+@router.get("/maintenance/ai4i")
+def ai4i_evidence(_: User = Depends(get_current_user)):
+    return public_report()
+
+
+@router.post("/maintenance/ai4i/check")
+def check_reading(reading: SensorReading, _: User = Depends(get_current_user)):
+    # Read-only sandbox. Never mutate a client factory or advance the clock.
+    return classify(reading.model_dump())
+
+
 @router.get("/factory/maintenance")
-def factory_maintenance(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    eng = sim_manager.engine
+def factory_maintenance(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    eng = plant.engine
     assert eng is not None
-    machines = [m.to_dict() for m in eng.factory.machines.values()]
+    machines = [dict(m.to_dict(), ai4i=machine_check(m)) for m in eng.factory.machines.values()]
     recommendations = []
-    if sim_manager.coordinator:
+    if plant.coordinator:
         recommendations = [
-            p for p in sim_manager.coordinator.proposals_log if p["agent_name"] == "Maintenance Agent"
+            p for p in plant.coordinator.proposals_log if p["agent_name"] == "Maintenance Agent"
         ][-15:][::-1]
     return {
         "machines": machines,
@@ -229,12 +243,12 @@ def factory_maintenance(_: User = Depends(get_current_user)):
 
 # ---------------- Agents ----------------
 @router.get("/agents")
-def get_agents(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    claude_status = sim_manager.claude.status()
-    if sim_manager.coordinator:
-        agents_list = list(sim_manager.coordinator.latest_agent_status.values())
-        decisions = sim_manager.coordinator.decisions_log[-25:][::-1]
+def get_agents(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    claude_status = plant.claude.status()
+    if plant.coordinator:
+        agents_list = list(plant.coordinator.latest_agent_status.values())
+        decisions = plant.coordinator.decisions_log[-25:][::-1]
     else:
         agents_list = [
             {
@@ -244,48 +258,48 @@ def get_agents(_: User = Depends(get_current_user)):
                 "reasoning_source": "rule_based_baseline",
                 "latest_observation": "AI agents inactive in Rule-Based Baseline mode.",
                 "latest_proposal": "Deterministic rule execution",
-                "proposal_count": len(sim_manager.rule_controller.decisions_log) if sim_manager.rule_controller else 0,
-                "last_updated_hr": round(float(sim_manager.engine.env.now), 2) if sim_manager.engine else 0.0,
+                "proposal_count": len(plant.rule_controller.decisions_log) if plant.rule_controller else 0,
+                "last_updated_hr": round(float(plant.engine.env.now), 2) if plant.engine else 0.0,
             }
         ]
-        decisions = (sim_manager.rule_controller.decisions_log[-25:][::-1]) if sim_manager.rule_controller else []
+        decisions = (plant.rule_controller.decisions_log[-25:][::-1]) if plant.rule_controller else []
 
     return {
-        "mode": sim_manager.active_mode,
+        "mode": plant.active_mode,
         "claude_status": claude_status,
         "agents": agents_list,
         "recent_decisions": decisions,
-        "conflicts": sorted((d for d in sim_manager.coordinator.decisions_log if d.get("conflict_group")),
-                            key=lambda d: -d["timestamp_hr"]) if sim_manager.coordinator else [],
+        "conflicts": sorted((d for d in plant.coordinator.decisions_log if d.get("conflict_group")),
+                            key=lambda d: -d["timestamp_hr"]) if plant.coordinator else [],
     }
 
 
 @router.get("/agents/decisions")
-def get_agent_decisions(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    if sim_manager.coordinator:
-        return {"decisions": sim_manager.coordinator.decisions_log[::-1]}
-    if sim_manager.rule_controller:
-        return {"decisions": sim_manager.rule_controller.decisions_log[::-1]}
+def get_agent_decisions(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    if plant.coordinator:
+        return {"decisions": plant.coordinator.decisions_log[::-1]}
+    if plant.rule_controller:
+        return {"decisions": plant.rule_controller.decisions_log[::-1]}
     return {"decisions": []}
 
 
 @router.get("/agents/activity")
-def get_agent_activity(_: User = Depends(get_current_user)):
-    sim_manager.ensure_initialized()
-    if sim_manager.coordinator:
+def get_agent_activity(plant: SimulationManager = Depends(get_plant)):
+    plant.ensure_initialized()
+    if plant.coordinator:
         return {
-            "proposals": sim_manager.coordinator.proposals_log[-40:][::-1],
-            "decisions": sim_manager.coordinator.decisions_log[-40:][::-1],
+            "proposals": plant.coordinator.proposals_log[-40:][::-1],
+            "decisions": plant.coordinator.decisions_log[-40:][::-1],
         }
     return {"proposals": [], "decisions": []}
 
 
 # ---------------- Simulation ----------------
 @router.post("/simulation/start")
-def start_simulation(body: SimulationStartRequest, _: User = Depends(get_current_user)):
+def start_simulation(body: SimulationStartRequest, plant: SimulationManager = Depends(get_plant)):
     try:
-        return sim_manager.start_new_run(
+        return plant.start_new_run(
             seed=body.seed, mode=body.mode, horizon_hours=body.horizon_hours, auto_run=body.auto_run
         )
     except ValueError as exc:
@@ -293,49 +307,50 @@ def start_simulation(body: SimulationStartRequest, _: User = Depends(get_current
 
 
 @router.post("/simulation/disrupt")
-def disrupt_simulation(body: DisruptionRequest, _: User = Depends(get_current_user)):
+def disrupt_simulation(body: DisruptionRequest, plant: SimulationManager = Depends(get_plant)):
     try:
-        return sim_manager.inject(body.run_id, body.kind, body.po_id)
+        return plant.inject(body.run_id, body.kind, body.po_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/simulation/step")
-def step_simulation(body: SimulationStepRequest, _: User = Depends(get_current_user)):
+def step_simulation(body: SimulationStepRequest, plant: SimulationManager = Depends(get_plant)):
     try:
-        return sim_manager.step_run(hours=body.hours, run_id=body.run_id)
+        return plant.step_run(hours=body.hours, run_id=body.run_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/simulation/pause")
-def pause_simulation(_: User = Depends(get_current_user)):
-    return sim_manager.pause()
+def pause_simulation(plant: SimulationManager = Depends(get_plant)):
+    return plant.pause()
 
 
 @router.post("/simulation/resume")
-def resume_simulation(_: User = Depends(get_current_user)):
-    return sim_manager.resume()
+def resume_simulation(plant: SimulationManager = Depends(get_plant)):
+    return plant.resume()
 
 
 @router.post("/simulation/reset")
-def reset_simulation(seed: Optional[int] = None, mode: Optional[str] = None, _: User = Depends(get_current_user)):
+def reset_simulation(seed: Optional[int] = None, mode: Optional[str] = None, plant: SimulationManager = Depends(get_plant)):
     try:
-        return sim_manager.reset(seed=seed, mode=mode)
+        return plant.reset(seed=seed, mode=mode)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/simulation/status")
-def simulation_status(_: User = Depends(get_current_user)):
-    return sim_manager.get_status()
+def simulation_status(plant: SimulationManager = Depends(get_plant)):
+    return plant.get_status()
 
 
 @router.post("/simulation/evaluate")
-def evaluate_simulations(body: EvaluationRequest, _: User = Depends(get_current_user)):
+def evaluate_simulations(body: EvaluationRequest, plant: SimulationManager = Depends(get_plant)):
     try:
-        return sim_manager.start_evaluation_async(
+        return plant.start_evaluation_async(
             num_seeds=body.num_seeds,
+            difficulty=body.difficulty,
             start_seed=body.start_seed,
             horizon_hours=body.horizon_hours,
             ai_mode=body.ai_mode,
@@ -345,25 +360,27 @@ def evaluate_simulations(body: EvaluationRequest, _: User = Depends(get_current_
 
 
 @router.get("/simulation/evaluate/status")
-def evaluation_progress(_: User = Depends(get_current_user)):
-    return sim_manager.eval_progress
+def evaluation_progress(plant: SimulationManager = Depends(get_plant)):
+    return plant.eval_progress
 
 
 @router.get("/simulation/benchmarks")
-def benchmarks(_: User = Depends(get_current_user)):
-    return list_evaluations()
+def benchmarks(plant: SimulationManager = Depends(get_plant)):
+    return list_evaluations(plant.benchmark_dir)
 
 
 @router.get("/simulation/results")
-def evaluation_results(evaluation_id: Optional[str] = None, _: User = Depends(get_current_user)):
+def evaluation_results(evaluation_id: Optional[str] = None, plant: SimulationManager = Depends(get_plant)):
     if evaluation_id is None:
-        saved = list_evaluations()
+        saved = list_evaluations(plant.benchmark_dir)
         if not saved:
+            if plant.workspace is not None:
+                return None
             # A read must never launch an experiment or overwrite running progress.
             return json.loads((PROJECT_ROOT / "docs" / "benchmark.json").read_text(encoding="utf8"))
         evaluation_id = saved[0]["evaluation_id"]
     try:
-        return read_report(evaluation_id)
+        return read_report(evaluation_id, plant.benchmark_dir)
     except (FileNotFoundError, KeyError):
         raise HTTPException(status_code=404, detail="Benchmark not found")
 
@@ -374,10 +391,10 @@ def list_decisions(
     run_id: Optional[str] = Query(default=None),
     agent_name: Optional[str] = Query(default=None),
     decision_status: Optional[str] = Query(default=None),
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
-    sim_manager.ensure_initialized()
+    plant.ensure_initialized()
     q = db.query(CoordinatorDecisionRecord)
     if run_id:
         q = q.filter(CoordinatorDecisionRecord.run_id == run_id)
@@ -426,8 +443,8 @@ def list_decisions(
 @router.get("/decisions/{decision_id}")
 def get_decision_detail(
     decision_id: int,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     rec = db.query(CoordinatorDecisionRecord).filter(CoordinatorDecisionRecord.id == decision_id).first()
     if not rec:
@@ -469,12 +486,12 @@ def get_decision_detail(
 @router.get("/simulation/{run_id}/replay")
 def replay_simulation_run(
     run_id: str,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     if run_id.startswith("EVAL-"):
         try:
-            return read_episode(run_id)
+            return read_episode(run_id, plant.benchmark_dir)
         except (FileNotFoundError, KeyError):
             raise HTTPException(status_code=404, detail="Benchmark episode not found")
     run = db.query(SimulationRunRecord).filter(SimulationRunRecord.run_id == run_id).first()
@@ -562,7 +579,7 @@ def replay_simulation_run(
 @router.post("/client/import/{kind}")
 def preview_client_file(kind: Literal["orders", "inventory"], extension: Literal["csv", "xlsx"],
                         data: bytes = Body(media_type="application/octet-stream"),
-                        db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+                        db: Session = Depends(get_plant_db), plant: SimulationManager = Depends(get_plant)):
     if len(data) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="File exceeds 2 MB.")
     config = load_factory_config_from_db(db)
@@ -576,18 +593,21 @@ def preview_client_file(kind: Literal["orders", "inventory"], extension: Literal
 
 
 @router.get("/client/config")
-def get_client_config(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    return load_factory_config_from_db(db)
+def get_client_config(db: Session = Depends(get_plant_db), plant: SimulationManager = Depends(get_plant)):
+    return {**load_factory_config_from_db(db), "shared_demo": plant.workspace is None}
 
 
 @router.put("/client/config")
 def update_client_config(
     body: ClientFactoryBulkUpdate,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     try:
-        return save_client_bulk_config(db, body)
+        with plant.lock:
+            result = save_client_bulk_config(db, body)
+            plant.refresh_preview()
+            return result
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -595,19 +615,22 @@ def update_client_config(
 @router.post("/client/preset/{preset_name}")
 def load_client_preset(
     preset_name: str,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     try:
-        return apply_client_preset(db, preset_name)
+        with plant.lock:
+            result = apply_client_preset(db, preset_name)
+            plant.refresh_preview()
+            return result
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/client/analyse")
 def run_client_preflight_analysis(
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    db: Session = Depends(get_plant_db),
+    plant: SimulationManager = Depends(get_plant),
 ):
     return analyse_client_factory(db)
 
@@ -615,10 +638,10 @@ def run_client_preflight_analysis(
 @router.post("/client/run")
 def run_client_digital_twin(
     body: ClientRunRequest,
-    _: User = Depends(get_current_user),
+    plant: SimulationManager = Depends(get_plant),
 ):
     try:
-        return sim_manager.run_client_comparison(
+        return plant.run_client_comparison(
             seed=body.seed,
             horizon_hours=body.horizon_hours,
             ai_mode=body.ai_mode,

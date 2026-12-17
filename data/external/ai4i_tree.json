@@ -1,0 +1,335 @@
+{
+  "tree": {
+    "feature": "wear_torque",
+    "threshold": 11014.0,
+    "left": {
+      "feature": "power_watts",
+      "threshold": 9005.234375,
+      "left": {
+        "feature": "power_watts",
+        "threshold": 3492.566162109375,
+        "left": {
+          "rows": 23,
+          "failures": 23
+        },
+        "right": {
+          "feature": "temp_delta_k",
+          "threshold": 8.650000095367432,
+          "left": {
+            "feature": "rotational_speed_rpm",
+            "threshold": 1380.5,
+            "left": {
+              "feature": "temp_delta_k",
+              "threshold": 8.550000190734863,
+              "left": {
+                "rows": 80,
+                "failures": 80
+              },
+              "right": {
+                "feature": "rotational_speed_rpm",
+                "threshold": 1358.5,
+                "left": {
+                  "rows": 14,
+                  "failures": 4
+                },
+                "right": {
+                  "rows": 11,
+                  "failures": 8
+                }
+              }
+            },
+            "right": {
+              "feature": "tool_wear_min",
+              "threshold": 214.5,
+              "left": {
+                "feature": "air_temp_k",
+                "threshold": 303.5500030517578,
+                "left": {
+                  "rows": 527,
+                  "failures": 0
+                },
+                "right": {
+                  "rows": 34,
+                  "failures": 1
+                }
+              },
+              "right": {
+                "feature": "torque_nm",
+                "threshold": 42.60000038146973,
+                "left": {
+                  "rows": 15,
+                  "failures": 2
+                },
+                "right": {
+                  "rows": 8,
+                  "failures": 2
+                }
+              }
+            }
+          },
+          "right": {
+            "feature": "tool_wear_min",
+            "threshold": 204.5,
+            "left": {
+              "feature": "tool_wear_min",
+              "threshold": 202.5,
+              "left": {
+                "feature": "tool_wear_min",
+                "threshold": 199.5,
+                "left": {
+                  "rows": 6640,
+                  "failures": 4
+                },
+                "right": {
+                  "rows": 84,
+                  "failures": 1
+                }
+              },
+              "right": {
+                "feature": "tool_wear_min",
+                "threshold": 203.5,
+                "left": {
+                  "rows": 26,
+                  "failures": 2
+                },
+                "right": {
+                  "rows": 33,
+                  "failures": 0
+                }
+              }
+            },
+            "right": {
+              "feature": "power_watts",
+              "threshold": 4911.513671875,
+              "left": {
+                "feature": "tool_wear_min",
+                "threshold": 224.0,
+                "left": {
+                  "rows": 31,
+                  "failures": 3
+                },
+                "right": {
+                  "rows": 9,
+                  "failures": 4
+                }
+              },
+              "right": {
+                "feature": "air_temp_k",
+                "threshold": 303.75,
+                "left": {
+                  "rows": 319,
+                  "failures": 21
+                },
+                "right": {
+                  "rows": 8,
+                  "failures": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "right": {
+        "rows": 40,
+        "failures": 40
+      }
+    },
+    "right": {
+      "feature": "torque_nm",
+      "threshold": 60.19999885559082,
+      "left": {
+        "feature": "torque_nm",
+        "threshold": 58.20000076293945,
+        "left": {
+          "feature": "power_watts",
+          "threshold": 8205.892578125,
+          "left": {
+            "feature": "power_watts",
+            "threshold": 7561.483642578125,
+            "left": {
+              "feature": "power_watts",
+              "threshold": 7404.61865234375,
+              "left": {
+                "rows": 9,
+                "failures": 9
+              },
+              "right": {
+                "rows": 10,
+                "failures": 5
+              }
+            },
+            "right": {
+              "feature": "power_watts",
+              "threshold": 7979.011962890625,
+              "left": {
+                "rows": 16,
+                "failures": 16
+              },
+              "right": {
+                "rows": 8,
+                "failures": 7
+              }
+            }
+          },
+          "right": {
+            "rows": 8,
+            "failures": 5
+          }
+        },
+        "right": {
+          "rows": 15,
+          "failures": 7
+        }
+      },
+      "right": {
+        "rows": 32,
+        "failures": 32
+      }
+    }
+  },
+  "ranges": {
+    "air_temp_k": [
+      295.5,
+      304.5
+    ],
+    "process_temp_k": [
+      306.0,
+      313.8
+    ],
+    "rotational_speed_rpm": [
+      1192.0,
+      2886.0
+    ],
+    "torque_nm": [
+      3.8,
+      76.6
+    ],
+    "tool_wear_min": [
+      0.0,
+      246.0
+    ],
+    "temp_delta_k": [
+      7.6,
+      12.1
+    ],
+    "power_watts": [
+      1148.4406104462846,
+      10469.923004765633
+    ],
+    "wear_torque": [
+      0.0,
+      16497.0
+    ]
+  },
+  "report": {
+    "dataset": "UCI AI4I 2020",
+    "doi": "10.24432/C5HS5C",
+    "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+    "model": "Decision tree",
+    "sklearn": "1.6.1",
+    "options": {
+      "max_depth": 7,
+      "min_samples_leaf": 8,
+      "random_state": 42
+    },
+    "target": "Machine failure",
+    "features": [
+      "air_temp_k",
+      "process_temp_k",
+      "rotational_speed_rpm",
+      "torque_nm",
+      "tool_wear_min",
+      "temp_delta_k",
+      "power_watts",
+      "wear_torque"
+    ],
+    "rows": 10000,
+    "failures": 339,
+    "train": 8000,
+    "test": 2000,
+    "test_failures": 61,
+    "split": "Every fifth block of 100 rows in original file order was held out.",
+    "mode_counts": {
+      "TWF": 46,
+      "HDF": 115,
+      "PWF": 95,
+      "OSF": 98,
+      "RNF": 19
+    },
+    "inconsistent_mode_rows": 27,
+    "raw_tree": {
+      "tp": 47,
+      "fp": 3,
+      "fn": 14,
+      "tn": 1936,
+      "precision": 0.94,
+      "recall": 0.77049,
+      "f1": 0.84685
+    },
+    "screen": {
+      "tp": 44,
+      "fp": 3,
+      "fn": 17,
+      "tn": 1936,
+      "precision": 0.93617,
+      "recall": 0.72131,
+      "f1": 0.81481
+    },
+    "outside": 16,
+    "outside_failures": 3
+  },
+  "examples": {
+    "normal": {
+      "udi": 401,
+      "reading": {
+        "air_temp_k": 297.4,
+        "process_temp_k": 308.5,
+        "rotational_speed_rpm": 2100.0,
+        "torque_nm": 16.9,
+        "tool_wear_min": 176.0
+      },
+      "failure": false,
+      "modes": []
+    },
+    "detected": {
+      "udi": 443,
+      "reading": {
+        "air_temp_k": 297.4,
+        "process_temp_k": 308.5,
+        "rotational_speed_rpm": 1399.0,
+        "torque_nm": 61.5,
+        "tool_wear_min": 61.0
+      },
+      "failure": true,
+      "modes": [
+        "PWF"
+      ]
+    },
+    "missed": {
+      "udi": 1420,
+      "reading": {
+        "air_temp_k": 298.7,
+        "process_temp_k": 309.8,
+        "rotational_speed_rpm": 1354.0,
+        "torque_nm": 53.3,
+        "tool_wear_min": 212.0
+      },
+      "failure": true,
+      "modes": [
+        "OSF"
+      ]
+    },
+    "false_alarm": {
+      "udi": 5989,
+      "reading": {
+        "air_temp_k": 300.7,
+        "process_temp_k": 310.8,
+        "rotational_speed_rpm": 1296.0,
+        "torque_nm": 58.2,
+        "tool_wear_min": 204.0
+      },
+      "failure": false,
+      "modes": []
+    }
+  }
+}

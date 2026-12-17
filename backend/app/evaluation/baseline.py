@@ -99,13 +99,15 @@ def run_rule_based_episode(
     run_id: str | None = None,
     machine_overrides: Dict[str, Dict[str, Any]] | None = None,
     order_book: list[dict] | None = None,
+    factory_config: dict | None = None,
 ) -> Dict[str, Any]:
     rid = run_id or f"RB-S{seed}"
     controller = RuleBasedController()
-    if horizon_hours == MONTH_HOURS and order_book is None:
+    if horizon_hours == MONTH_HOURS and order_book is None and factory_config is None:
         order_book = monthly_orders(seed)
     engine = SimulationEngine(
         order_book=order_book,
+        factory_config=factory_config,
         forecast_hours=FORECAST_HOURS if horizon_hours == MONTH_HOURS else float("inf"),
         run_id=rid,
         seed=seed,

@@ -33,6 +33,7 @@ frontend/playwright-report/
 /tmp/
 /.pytest_cache/
 *.tsbuildinfo
+*.db.clients/
 *.db-wal
 *.db-shm
 *.db-journal

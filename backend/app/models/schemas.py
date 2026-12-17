@@ -13,6 +13,16 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=6)
 
 
+class SensorReading(BaseModel):
+    # Reject target columns, identifiers and non-finite or impossible values.
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    air_temp_k: float = Field(gt=0, le=5000)
+    process_temp_k: float = Field(gt=0, le=5000)
+    rotational_speed_rpm: float = Field(ge=0, le=1_000_000)
+    torque_nm: float = Field(ge=0, le=1_000_000)
+    tool_wear_min: float = Field(ge=0, le=1_000_000)
+
+
 class ClientMachineConfigSchema(BaseModel):
     machine_id: str
     name: str
@@ -140,6 +150,14 @@ class SimulationStepRequest(BaseModel):
 
 
 class EvaluationRequest(BaseModel):
+    difficulty: Literal["light", "standard", "stress", "reference"] = "reference"
+
+    @model_validator(mode="after")
+    def validate_generated_hours(self):
+        if self.difficulty != "reference" and self.horizon_hours not in (48, 720):
+            raise ValueError("Generated plants use 48 or 720 hours.")
+        return self
+
     num_seeds: int = Field(default=50, ge=5, le=100)
     start_seed: int = Field(default=1, ge=0)
     horizon_hours: float = Field(default=48.0, ge=12.0, le=720.0)

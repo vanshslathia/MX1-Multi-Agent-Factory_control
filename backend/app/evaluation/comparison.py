@@ -1,8 +1,10 @@
 import math
+from copy import deepcopy
 from typing import Any, Dict, List
 import numpy as np
 from scipy import stats
 
+from app.evaluation.synthetic import generate_plant, plant_digest
 from app.evaluation.ai_runner import run_ai_episode
 from app.evaluation.monthly import MONTH_HOURS, monthly_orders, demand_digest
 from app.evaluation.baseline import run_rule_based_episode
@@ -40,6 +42,7 @@ def run_paired_evaluation(
     ai_mode: str = "ai_multi_agent",
     progress_cb=None,
     save_episode=None,
+    difficulty: str = "reference",
 ) -> Dict[str, Any]:
     paired_runs: List[Dict[str, Any]] = []
     ai_otifs: List[float] = []
@@ -68,9 +71,11 @@ def run_paired_evaluation(
 
     for idx in range(num_seeds):
         seed = start_seed + idx
-        orders = monthly_orders(seed) if horizon_hours == MONTH_HOURS else None
-        ai_res = run_ai_episode(seed=seed, horizon_hours=horizon_hours, mode=ai_mode, order_book=orders)
-        rb_res = run_rule_based_episode(seed=seed, horizon_hours=horizon_hours, order_book=orders)
+        plant = None if difficulty == "reference" else generate_plant(seed, difficulty, horizon_hours)
+        orders = plant["orders"] if plant else (monthly_orders(seed) if horizon_hours == MONTH_HOURS else None)
+        inputs = {"factory_config": plant} if plant else {"order_book": orders}
+        ai_res = run_ai_episode(seed=seed, horizon_hours=horizon_hours, mode=ai_mode, **deepcopy(inputs))
+        rb_res = run_rule_based_episode(seed=seed, horizon_hours=horizon_hours, **deepcopy(inputs))
         if save_episode:
             save_episode(ai_res)
             save_episode(rb_res)
@@ -104,6 +109,7 @@ def run_paired_evaluation(
         paired_runs.append(
             {
                 "seed": seed,
+                **({"plant_sha256": plant_digest(plant)} if plant else {}),
                 **({"demand_sha256": demand_digest(orders), "order_count": len(orders),
                     "ai_dispatched": ak["completed_orders"], "rb_dispatched": rk["completed_orders"],
                     "ai_on_time": ak["on_time_in_full_orders"], "rb_on_time": rk["on_time_in_full_orders"]}
@@ -138,6 +144,8 @@ def run_paired_evaluation(
 
     return {
         "num_seeds": num_seeds,
+        "difficulty": difficulty,
+        "synthetic": True,
         "start_seed": start_seed,
         "horizon_hours": horizon_hours,
         "ai_mode": ai_mode,

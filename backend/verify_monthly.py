@@ -7,6 +7,7 @@ from statistics import mean
 import sys
 from zipfile import ZipFile
 
+from app.evaluation.synthetic import generate_plant, plant_digest
 from app.evaluation.monthly import demand_digest
 from app.evaluation.comparison import _paired_ci_95
 
@@ -18,12 +19,17 @@ def verify(path: Path):
         report = json.loads(z.read("report.json"))
         assert report["horizon_hours"] == 720 and report["num_seeds"] == 50
         assert report["reasoning_source"] == "local_policy_fallback"
-        assert [p["seed"] for p in report["paired_runs"]] == list(range(1, 51))
+        assert [p["seed"] for p in report["paired_runs"]] == list(range(report["start_seed"], report["start_seed"] + 50))
         for file, digest in report["input_sha256"].items():
             assert sha256(z.read("inputs/" + file)).hexdigest() == digest
         for pair in report["paired_runs"]:
             seed = pair["seed"]
             orders = json.loads(z.read(f"inputs/orders-S{seed}.json"))
+            if "plant_sha256" in pair:
+                plant = json.loads(z.read(f"inputs/plant-S{seed}.json"))
+                assert plant_digest(plant) == pair["plant_sha256"]
+                assert plant == generate_plant(seed, report["difficulty"], 720)
+                assert plant["orders"] == orders
             assert len(orders) == 360 and demand_digest(orders) == pair["demand_sha256"]
             assert len({o["order_id"] for o in orders}) == 360
             assert {int(o["arrival_time_hr"] // 24) for o in orders} == set(range(30))

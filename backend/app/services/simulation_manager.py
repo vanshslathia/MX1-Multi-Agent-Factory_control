@@ -1,5 +1,6 @@
 import threading
 import uuid
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
@@ -30,7 +31,10 @@ class SimulationManager:
     and background 50-seed paired evaluation runs.
     """
 
-    def __init__(self):
+    def __init__(self, sessions=SessionLocal, *, workspace: Path | None = None):
+        self.sessions = sessions
+        self.workspace = workspace
+        self.benchmark_dir = workspace / "benchmarks" if workspace else None
         self.lock = threading.RLock()
         self.claude = ClaudeAdapter()
         self.engine: Optional[SimulationEngine] = None
@@ -39,6 +43,7 @@ class SimulationManager:
         self.paused: bool = False
         self.running: bool = False
         self.active_run_id: str = ""
+        self.preview = False
         self.active_mode: str = "ai_multi_agent"
         self.active_seed: int = 42
 
@@ -65,7 +70,7 @@ class SimulationManager:
     def ensure_initialized(self) -> None:
         with self.lock:
             if self.engine is None:
-                self.start_new_run(seed=42, mode="ai_multi_agent", horizon_hours=48.0, auto_run=True)
+                self.start_new_run(preview=self.workspace is not None)
 
     def start_new_run(
         self,
@@ -73,6 +78,7 @@ class SimulationManager:
         mode: str = "ai_multi_agent",
         horizon_hours: float = 48.0,
         auto_run: bool = True,
+        *, preview: bool = False,
     ) -> Dict[str, Any]:
         with self.lock:
             if mode == "claude_live" and not self.claude.is_available():
@@ -84,7 +90,7 @@ class SimulationManager:
             self.active_seed = seed
             self.paused = False
 
-            db = SessionLocal()
+            db = self.sessions()
             try:
                 overrides = self._load_machine_overrides(db)
                 factory_cfg = load_factory_config_from_db(db)
@@ -113,6 +119,10 @@ class SimulationManager:
                 factory_config=factory_cfg,
             )
 
+            # Reading a client dashboard must not run the simulation or add a history row.
+            self.preview = preview
+            if preview:
+                return self._status_snapshot()
             self._create_run_record(run_id, seed, mode, reasoning_source, horizon_hours)
 
             if auto_run:
@@ -129,8 +139,18 @@ class SimulationManager:
 
             return self.get_status()
 
+    def refresh_preview(self):
+        with self.lock:
+            if self.preview:
+                self.start_new_run(preview=True)
+
+    def _require_run(self):
+        if self.preview:
+            raise ValueError("Start a simulation in Simulation Lab or run a client comparison first.")
+
     def inject(self, run_id: str, kind: str, po_id: Optional[str]):
         with self.lock:
+            self._require_run()
             if not self.engine or run_id != self.active_run_id:
                 raise ValueError("The active run changed. Refresh before injecting.")
             if self.paused:
@@ -143,6 +163,7 @@ class SimulationManager:
         with self.lock:
             self.ensure_initialized()
             assert self.engine is not None
+            self._require_run()
             if self.paused:
                 raise ValueError("Simulation is paused; resume before stepping.")
             if run_id and run_id != self.active_run_id:
@@ -179,7 +200,7 @@ class SimulationManager:
     def _create_run_record(
         self, run_id: str, seed: int, mode: str, reasoning_source: str, horizon_hours: float
     ) -> None:
-        db = SessionLocal()
+        db = self.sessions()
         try:
             rec = SimulationRunRecord(
                 run_id=run_id,
@@ -197,7 +218,7 @@ class SimulationManager:
 
     def _persist_run_snapshot(self, completed: bool) -> None:
         assert self.engine is not None
-        db = SessionLocal()
+        db = self.sessions()
         try:
             run_rec = db.query(SimulationRunRecord).filter(SimulationRunRecord.run_id == self.active_run_id).first()
             if not run_rec:
@@ -359,6 +380,7 @@ class SimulationManager:
         now = round(float(self.engine.env.now), 2)
         return {
             "run_id": self.active_run_id,
+            "preview": self.preview,
             "seed": self.active_seed,
             "mode": self.active_mode,
             "reasoning_source": (
@@ -382,7 +404,8 @@ class SimulationManager:
         }
 
     def start_evaluation_async(
-        self, num_seeds: int = 50, start_seed: int = 1, horizon_hours: float = 48.0, ai_mode: str = "ai_multi_agent"
+        self, num_seeds: int = 50, start_seed: int = 1, horizon_hours: float = 48.0, ai_mode: str = "ai_multi_agent",
+        difficulty: str = "reference"
     ) -> Dict[str, Any]:
         if ai_mode == "claude_live" and not self.claude.is_available():
             raise ValueError(self.claude.status()["blocker"])
@@ -401,7 +424,9 @@ class SimulationManager:
                     self.eval_progress["total"] = total
 
                 res = archive_evaluation(
+                    directory=self.benchmark_dir,
                     num_seeds=num_seeds,
+                    difficulty=difficulty,
                     start_seed=start_seed,
                     horizon_hours=horizon_hours,
                     ai_mode=ai_mode,

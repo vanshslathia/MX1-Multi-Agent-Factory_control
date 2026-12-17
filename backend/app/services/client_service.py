@@ -19,6 +19,7 @@ from app.models.db_models import (
     Supplier,
 )
 from app.models.schemas import ClientFactoryBulkUpdate
+from app.services.ai4i import machine_check
 from app.services.data_loader import load_json_file
 from app.simulator.simulation_engine import SimulationEngine
 
@@ -359,6 +360,13 @@ def analyse_client_factory(db: Session) -> Dict[str, Any]:
         risk_level = "CRITICAL" if (wear >= 170 or m.health_score < 50 or m.failure_probability >= 0.30) else (
             "ELEVATED" if (wear >= 130 or m.health_score < 68 or m.failure_probability >= 0.15) else "LOW"
         )
+        check = machine_check(m)
+        recommendation = ("Review maintenance needs before production" if risk_level != "LOW"
+                          else "No simulator maintenance warning")
+        if check["status"] == "review":
+            recommendation = "Inspect the flagged operating conditions before starting. " + recommendation
+        elif check["status"] == "outside":
+            recommendation = "Verify sensor values outside the AI4I training range. " + recommendation
         machine_diagnostics.append(
             {
                 "machine_id": m.machine_id,
@@ -369,11 +377,8 @@ def analyse_client_factory(db: Session) -> Dict[str, Any]:
                 "wear_torque": round(wt, 1),
                 "failure_probability": m.failure_probability,
                 "risk_level": risk_level,
-                "recommendation": (
-                    "Schedule preventive maintenance before high-wear TWF/OSF breakdown"
-                    if risk_level != "LOW"
-                    else "Healthy for scheduled production"
-                ),
+                "ai4i": check,
+                "recommendation": recommendation,
             }
         )
 

@@ -11,6 +11,7 @@ from sqlalchemy.engine import make_url
 
 from app.config import DATA_DIR, ROOT_DIR, get_settings
 from app.evaluation.comparison import run_paired_evaluation
+from app.evaluation.synthetic import generate_plant
 from app.evaluation.monthly import MONTH_HOURS, monthly_orders
 
 
@@ -68,9 +69,16 @@ def archive_evaluation(*, directory: Path | None = None, **options) -> dict:
                 run_id = eid + "-" + result["run_id"]
                 episode = _episode(result, run_id)
                 archive.writestr(run_id + ".json", _json(episode))
-                if result["mode"] != "rule_based" and episode["run"]["horizon_hours"] == MONTH_HOURS:
+                if result["mode"] != "rule_based":
+                    hours = episode["run"]["horizon_hours"]
                     seed = result["seed"]
-                    archive.writestr(f"inputs/orders-S{seed}.json", _json(monthly_orders(seed)))
+                    difficulty = options.get("difficulty", "reference")
+                    if difficulty != "reference":
+                        plant = generate_plant(seed, difficulty, hours)
+                        archive.writestr(f"inputs/plant-S{seed}.json", _json(plant))
+                        archive.writestr(f"inputs/orders-S{seed}.json", _json(plant["orders"]))
+                    elif hours == MONTH_HOURS:
+                        archive.writestr(f"inputs/orders-S{seed}.json", _json(monthly_orders(seed)))
 
             report = run_paired_evaluation(**options, save_episode=save)
             for pair in report["paired_runs"]:
@@ -86,25 +94,25 @@ def archive_evaluation(*, directory: Path | None = None, **options) -> dict:
         temp.unlink(missing_ok=True)
 
 
-def read_report(eid: str) -> dict:
+def read_report(eid: str, directory: Path | None = None) -> dict:
     if not re.fullmatch(r"EVAL-[0-9a-f]{32}", eid):
         raise FileNotFoundError
-    with ZipFile(archive_dir() / (eid + ".zip")) as archive:
+    with ZipFile((directory or archive_dir()) / (eid + ".zip")) as archive:
         return json.loads(archive.read("report.json"))
 
 
-def read_episode(run_id: str) -> dict:
+def read_episode(run_id: str, directory: Path | None = None) -> dict:
     match = re.fullmatch(r"(EVAL-[0-9a-f]{32})-(AI|RB)-S[0-9]+", run_id)
     if not match:
         raise FileNotFoundError
-    with ZipFile(archive_dir() / (match[1] + ".zip")) as archive:
+    with ZipFile((directory or archive_dir()) / (match[1] + ".zip")) as archive:
         return json.loads(archive.read(run_id + ".json"))
 
 
-def list_evaluations() -> list[dict]:
+def list_evaluations(directory: Path | None = None) -> list[dict]:
     fields = ("evaluation_id", "completed_at", "num_seeds", "start_seed", "horizon_hours", "ai_mode")
     rows = []
-    for path in archive_dir().glob("EVAL-*.zip"):
-        report = read_report(path.stem)
-        rows.append({key: report[key] for key in fields})
+    for path in (directory or archive_dir()).glob("EVAL-*.zip"):
+        report = read_report(path.stem, directory)
+        rows.append({**{key: report[key] for key in fields}, "difficulty": report.get("difficulty", "reference")})
     return sorted(rows, key=lambda row: row["completed_at"], reverse=True)
