@@ -25,6 +25,7 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
+import { MaintenanceModel, ModelBadge } from '../components/MaintenanceModel';
 import { ClientRuns, download, useClientRuns } from '../components/ClientRuns';
 import { api } from '../services/api';
 import { SimulationStatus } from '../types/mx1';
@@ -42,7 +43,8 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
   onSimulationUpdated,
   onNavigate,
 }) => {
-  const runs = useClientRuns(userId);
+  const [sharedDemo, setSharedDemo] = useState(false);
+  const runs = useClientRuns(userId, sharedDemo);
   const [scenario, setScenario] = useState('');
   const [importNote, setImportNote] = useState('');
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -58,17 +60,17 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
   const [newOrder, setNewOrder] = useState({
     order_id: 'ORD-C01',
     product_id: 'PRD-AX100',
-    quantity: 20,
+    quantity: '20',
     priority: 'Urgent',
     assigned_line: 'LINE-A',
     arrival_time_hr: 0,
-    due_time_hr: 8,
+    due_time_hr: '8',
     customer: 'Client Priority Account',
   });
 
   const [newQaAlert, setNewQaAlert] = useState({
     machine_id: 'M2',
-    observed_defect_pct: 8.0,
+    observed_defect_pct: '8',
     notes: 'Surface finish defects spotted by shift QA',
   });
 
@@ -77,6 +79,11 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
       .getClientConfig()
       .then((c) => {
         loadConfig(c);
+        setSharedDemo(c.shared_demo);
+        if (!c.shared_demo) {
+          setNewOrder(prev => ({ ...prev, order_id: '', customer: '', quantity: '', due_time_hr: '', priority: 'Normal' }));
+          setNewQaAlert({ machine_id: 'M1', observed_defect_pct: '', notes: '' });
+        }
         if (c.products?.length) {
           setNewOrder((prev) => ({ ...prev, product_id: c.products[0].product_id }));
         }
@@ -181,7 +188,10 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
 
   const addOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newOrder.order_id.trim()) return;
+    if (!newOrder.order_id.trim() || !newOrder.customer.trim()) {
+      setError('Enter an order ID and customer name.');
+      return;
+    }
     if (config.orders.some((o: any) => o.order_id === newOrder.order_id.trim())) {
       setError(`Order ID '${newOrder.order_id}' already exists.`);
       return;
@@ -189,8 +199,13 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
     setError(null);
     setConfig({
       ...config,
-      orders: [...config.orders, { ...newOrder, order_id: newOrder.order_id.trim() }],
+      orders: [...config.orders, { ...newOrder, order_id: newOrder.order_id.trim(),
+        quantity: Number(newOrder.quantity), due_time_hr: Number(newOrder.due_time_hr) }],
     });
+    if (!sharedDemo) {
+      setNewOrder({ ...newOrder, order_id: '', customer: '', quantity: '', due_time_hr: '' });
+      return;
+    }
     const nextNum = config.orders.length + 2;
     setNewOrder({ ...newOrder, order_id: `ORD-C${String(nextNum).padStart(2, '0')}` });
   };
@@ -242,9 +257,15 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
   };
 
   const addQaAlert = () => {
+    const rate = Number(newQaAlert.observed_defect_pct);
+    if (newQaAlert.observed_defect_pct === '' || rate < 0 || rate > 50) {
+      setError('Enter a defect rate between 0 and 50%.');
+      return;
+    }
+    setError(null);
     setConfig({
       ...config,
-      initial_quality_alerts: [...(config.initial_quality_alerts || []), { ...newQaAlert }],
+      initial_quality_alerts: [...(config.initial_quality_alerts || []), { ...newQaAlert, observed_defect_pct: rate }],
     });
   };
 
@@ -306,7 +327,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
         </div>
       </div>
 
-      <p className="text-xs text-amber-200/90">Shared demo plant · Loading a preset replaces saved inputs immediately. Export results before changing scenarios.</p>
+      <p className="text-xs text-amber-200/90">{sharedDemo ? 'Shared demo plant' : 'Your factory workspace'} · Presets replace saved inputs. Use synthetic data only. Client records require written approval.</p>
       {/* 3-Stage Interactive Stepper */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {[
@@ -358,7 +379,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Client Company / Plant Name</label>
                 <input
-                  value={config.company_name}
+                  aria-label="Plant name" placeholder="Enter your plant name" value={config.company_name}
                   onChange={(e) => setConfig({ ...config, company_name: e.target.value })}
                   className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 w-64 max-w-full"
                 />
@@ -442,7 +463,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
               <form onSubmit={addOrder} className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-2 md:grid-cols-8 gap-3 text-xs items-end">
                 <div>
                   <label className="block text-slate-400 mb-1">Order ID</label>
-                  <input value={newOrder.order_id} onChange={(e) => setNewOrder({ ...newOrder, order_id: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" required />
+                  <input aria-label="New order ID" value={newOrder.order_id} onChange={(e) => setNewOrder({ ...newOrder, order_id: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" required />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Product</label>
@@ -454,7 +475,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Qty</label>
-                  <input type="number" min={1} value={newOrder.quantity} onChange={(e) => setNewOrder({ ...newOrder, quantity: Number(e.target.value) })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
+                  <input type="number" min={1} required value={newOrder.quantity} onChange={(e) => setNewOrder({ ...newOrder, quantity: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Priority</label>
@@ -474,11 +495,11 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Due (hr)</label>
-                  <input type="number" step="0.5" min={1} value={newOrder.due_time_hr} onChange={(e) => setNewOrder({ ...newOrder, due_time_hr: Number(e.target.value) })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
+                  <input type="number" step="0.5" min={1} required value={newOrder.due_time_hr} onChange={(e) => setNewOrder({ ...newOrder, due_time_hr: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Customer</label>
-                  <input value={newOrder.customer} onChange={(e) => setNewOrder({ ...newOrder, customer: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5" />
+                  <input required value={newOrder.customer} onChange={(e) => setNewOrder({ ...newOrder, customer: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5" />
                 </div>
                 <button type="submit" className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex items-center justify-center gap-1">
                   <Plus className="w-3.5 h-3.5" /> Add Order
@@ -501,6 +522,11 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
+                    {config.orders.length === 0 && (
+                      <tr><td colSpan={9} className="py-6 text-center text-slate-400">
+                        No orders yet. Add your first order above or import a file.
+                      </td></tr>
+                    )}
                     {config.orders.map((o: any, idx: number) => (
                       <tr key={o.order_id}>
                         <td className="px-3 py-2 font-mono text-cyan-300 font-semibold">{o.order_id}</td>
@@ -552,6 +578,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
 
           {/* TAB 2: MACHINES */}
           {dataTab === 'machines' && (
+            <>
             <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
@@ -597,6 +624,15 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                 </tbody>
               </table>
             </div>
+            <MaintenanceModel draft machines={config.machines.map((m: any) => ({
+              id: m.machine_id,
+              reading: {
+                air_temp_k: m.nominal_air_temp_k, process_temp_k: m.nominal_process_temp_k,
+                rotational_speed_rpm: m.nominal_rpm, torque_nm: m.nominal_torque_nm,
+                tool_wear_min: m.initial_tool_wear_min,
+              },
+            }))}/>
+            </>
           )}
 
           {/* TAB 3: INVENTORY */}
@@ -682,7 +718,7 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                       <option key={m.machine_id} value={m.machine_id}>{m.machine_id}</option>
                     ))}
                   </select>
-                  <input type="number" step="0.5" min={0} max={50} value={newQaAlert.observed_defect_pct} onChange={(e) => setNewQaAlert({ ...newQaAlert, observed_defect_pct: Number(e.target.value) })} placeholder="Defect %" className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
+                  <input type="number" step="0.5" min={0} max={50} value={newQaAlert.observed_defect_pct} onChange={(e) => setNewQaAlert({ ...newQaAlert, observed_defect_pct: e.target.value })} placeholder="Defect %" className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 font-mono" />
                   <button type="button" onClick={addQaAlert} className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium">
                     + Add QA Signal
                   </button>
@@ -773,7 +809,8 @@ export const ClientWorkspacePage: React.FC<ClientWorkspacePageProps> = ({
                 <div key={m.machine_id} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
                   <div>
                     <span className="font-mono font-bold text-cyan-400 mr-2">{m.machine_id}</span>
-                    <span className="text-slate-200">Health {m.health_score}% · Wear {m.tool_wear_min}m · Fail Prob {(m.failure_probability * 100).toFixed(1)}%</span>
+                    <span className="text-slate-200">Health {m.health_score}% · Wear {m.tool_wear_min}m · Simulator risk {(m.failure_probability * 100).toFixed(1)}%</span>
+                    {m.ai4i && <div className="my-1.5"><ModelBadge check={m.ai4i}/></div>}
                     <div className="text-slate-400 mt-0.5">{m.recommendation}</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded font-mono text-[10px] ${m.risk_level === 'CRITICAL' ? 'bg-rose-500/20 text-rose-300' : m.risk_level === 'ELEVATED' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}`}>

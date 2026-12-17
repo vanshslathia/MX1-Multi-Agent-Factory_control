@@ -1,6 +1,11 @@
 # MX1 System Architecture
 
-> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Select the matching duration before presenting figures.
+> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+
+
+## AI4I maintenance check
+
+[Training and demonstration guide](AI4I-Manager-Guide.md) · Training runs offline with scikit-learn. FastAPI reads a small, versioned JSON decision tree and uses the same feature calculations for draft readings, client pre-flight and machine snapshots. The authenticated `GET /api/maintenance/ai4i` returns test statistics, examples and ranges. The read-only `POST /api/maintenance/ai4i/check` accepts exactly five sensor fields. It cannot change simulated state. The classifier recommends inspection when a matching training branch has a majority of failures. Outside the training ranges it abstains. The original simulator formula and validated agent actions remain independent.
 
 ## 1. Layered Design
 
@@ -29,14 +34,16 @@
 
 4. **Evaluation Engine (`backend/app/evaluation/`)**
    - `baseline.py`: Rule-based factory (10h fixed runtime PM intervals, FIFO dispatch, static reorder threshold, standard QA rework).
-   - `comparison.py`: Paired runs across 50 seeds (`1..50`) with Student-t 95% confidence intervals and paired p-values.
+   - `comparison.py`: Practice runs across 50 seeds (`1..50`) and a frozen test (`73001..73050`) with Student-t 95% confidence intervals and paired p-values.
 
 5. **Database & API (`backend/app/models/`, `backend/app/api/`)**
    - 18 SQLAlchemy tables storing factory configuration, runs, KPIs, proposals, coordinator decisions, events, maintenance records, and QA inspections for full run replay.
 
 ## Interactive simulation
 
-The React application owns the timer in `services/watch.ts`. The interval asks for one hour every second, skips outstanding requests and carries the active run ID. App-level state lets the clock continue across pages. Mounted data views refresh on status changes. Idle tabs check status every five seconds. A single SimulationManager owns the current plant, serializes run mutations and stores SQLite snapshots. Use one server worker.
+The React application owns the timer in `services/watch.ts`. The interval asks for one hour every second, skips outstanding requests and carries the active run ID. App-level state lets the clock continue across pages. Mounted data views refresh on status changes. Idle tabs check status every five seconds. Each factory has its own SimulationManager, which serializes run mutations and stores SQLite snapshots. Use one server worker.
+
+The built-in client, operator and admin share the original demo database. Registered clients use separate SQLite files and benchmark folders under `<database>.clients/`. The server selects the workspace from the authenticated account. A new factory starts at hour zero with machine and product definitions, zero material stock and no orders, quality observations or previous runs. The simulator opens a preview at hour zero on server restart. Saved inputs and recorded history persist. Inputs saved before account separation remain in the shared demo because they have no recorded owner.
 
 | Endpoint | Purpose |
 |---|---|

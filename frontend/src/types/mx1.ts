@@ -40,6 +40,7 @@ export interface ClaudeStatus {
 }
 
 export interface SimulationStatus {
+  preview?: boolean;
   run_id: string;
   seed: number;
   mode: 'ai_multi_agent' | 'claude_live' | 'rule_based';
@@ -58,7 +59,34 @@ export interface SimulationStatus {
   kpis: KPIs;
 }
 
+export type Ai4iSensors = {
+  air_temp_k: number;
+  process_temp_k: number;
+  rotational_speed_rpm: number;
+  torque_nm: number;
+  tool_wear_min: number;
+};
+export type SensorValue = keyof Ai4iSensors | 'temp_delta_k' | 'power_watts' | 'wear_torque';
+export type Ai4iCheck = {
+  status: 'review' | 'no_flag' | 'outside';
+  samples: number;
+  failures: number;
+  features: Record<SensorValue, number>;
+  outside: SensorValue[];
+  path: {feature: SensorValue; value: number; operator: '>' | '<='; threshold: number}[];
+};
+export type Ai4iEvidence = {
+  report: {
+    rows: number; train: number; test: number; failures: number; test_failures: number;
+    split: string; outside: number; outside_failures: number;
+    screen: {precision: number; recall: number; tp: number; fp: number; fn: number; tn: number};
+  };
+  ranges: Record<SensorValue, [number, number]>;
+  examples: Record<string, {udi: number; reading: Ai4iSensors; failure: boolean; modes: string[]}>;
+};
+
 export interface Machine {
+  ai4i?: Ai4iCheck;
   machine_id: string;
   name: string;
   production_line: string;

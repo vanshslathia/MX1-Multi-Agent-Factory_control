@@ -29,7 +29,7 @@ export function useWatch() {
     }
   }, []);
 
-  // Other signed-in tabs can change the single shared plant.
+  // Other tabs signed into this account can change its plant.
   useEffect(() => {
     if (!status || playing || busy || !Array.isArray(status.active_breakdowns)) return;
     let active = true;

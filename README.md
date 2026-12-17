@@ -16,7 +16,9 @@ MX1 lets you try both approaches in a virtual factory. Four specialists watch ma
 
 ![The digital twin at hour one with ORD-1001 on M2, the amber line and the machine’s 31% health dial](docs/screenshots/twin.png)
 
-> **Try it without installing anything.** Open the [illustrated walkthrough](docs/demo_script.md) or download the [24-step screenshot replay](output/live-test/MX1-live-test-replay.html) and open the HTML file in a browser. The [full monthly experiment](docs/monthly.md) includes both sides of every comparison.
+**[Watch the five-minute demo](output/MX1-demo.mp4)** · [Exact manager script](docs/manager-demo.md) · [One-page results PDF](output/pdf/MX1-Results.pdf) · [Browse all 50 test months](docs/holdout.json)
+
+**Running cost · ₹0 incremental.** The demonstration runs on an existing computer with open-source application libraries, local decision policies and synthetic data. No paid APIs, billing trials, cloud services or live Claude calls were used. The app runs locally. The recording uses offline narration and captions.
 
 ## Quick start
 
@@ -53,7 +55,15 @@ backend/.venv/bin/python backend/start_demo.py
 Open **[localhost:8010](http://127.0.0.1:8010)**, click **Client Journey** to fill the demo credentials, then **Sign In to Control Tower**. Operator and Admin open the executive dashboard. Press `Ctrl+C` in the terminal to stop the server.
 
 > [!IMPORTANT]
-> This is a local proof of concept. The demo uses `backend/mx1_demo.db`. Users share one simulated factory, and loading a preset replaces its saved inputs. Use sample data only. The published results use programmed local policies. The optional Claude integration was not used in these experiments.
+> This is a local proof of concept. The demo uses `backend/mx1_demo.db`. The three built-in accounts share the demo plant. **Client Sign Up** opens a separate factory for each registered account with no orders, stock, alerts or run history. Equipment, product recipes and reorder settings are provided. Presets replace inputs in the current factory only. Use sample data only. The published results use programmed local policies. The optional Claude integration was not used in these experiments.
+
+## AI4I maintenance check
+
+Open **Quality & Maintenance → Detected failure → How the tree decided**. The classifier reads five sensors and shows the comparisons behind each alert. Try **Missed failure** or edit torque in the panel without affecting your factory.
+
+The decision tree trained on 8,000 synthetic UCI readings. On 2,000 held-out readings, MX1 flagged **44 of 61 failures** with **3 false alarms**. It withheld a verdict on 16 readings outside the training range, including three failures. This checks current readings independently of the simulator's maintenance policy. [Training details, limitations and manager script](docs/AI4I-Manager-Guide.md)
+
+![MX1 explaining an AI4I alert for a held-out power failure](docs/screenshots/ai4i-evidence.png)
 
 ## The hour-one demo
 
@@ -76,28 +86,28 @@ Open **[localhost:8010](http://127.0.0.1:8010)**, click **Client Journey** to fi
 
 ## Monthly results
 
-The bundled experiment compares **50 matched pairs** of 30-day production runs. Each pair receives the same 360 orders and starting random seeds. The baseline schedules service every ten machine runtime hours and chooses the oldest eligible order first. Both methods ran for 720 continuous simulated hours per seed.
+**Local agents improved on-time delivery and lowered cost in all 50 held-out pairs.** SimPy ran each synthetic month twice. Each controller started from the same generated plant, seed and 360 orders. The baseline schedules service every ten runtime hours and chooses the oldest eligible order first.
 
-| Monthly average | Fixed rules | Local agents | 95% interval for the change |
-| :--- | ---: | ---: | ---: |
-| On time and in full (OTIF) | 16.88% | **59.25%** | +40.09 to +44.65 percentage points |
-| Operating cost | $1,554,636.22 | **$852,892.86** | $676,318.86 to $727,167.86 lower |
-| Defect rate | 7.30% | **5.53%** | 1.67 to 1.87 percentage points lower |
-| Machine downtime | **348.22 h** | 375.50 h | 20.53 to 34.04 hours higher |
+| Monthly measure | Fixed rules | Local agents | Difference and paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Orders on time and in full | 18.43% | 58.37% | +39.94 percentage points [+37.82, +42.06] |
+| Total simulated cost | $1,544,746 | $859,129 | −$685,617 [−$709,564, −$661,670] |
+| Machine downtime | 351.63 h | 378.86 h | +27.23 h [+18.52, +35.95] |
+| Defect rate | 7.27% | 5.50% | −1.78 percentage points [−1.89, −1.66] |
 
-The agents improved delivery and lowered cost in **all 50 pairs**. The simulator recorded **zero hard constraint breaches** in the 100 episodes.
+The [frozen protocol](docs/holdout-protocol.json) at commit `c12774f` reserved seeds **73001–73050**. All 100 replays passed verification, with **zero recorded hard-constraint violations**. A full repeat matched all 50 rows. Practice seeds 1–50 are excluded from these figures.
 
-**What drives the 45.14% cost reduction?** The fixed rules built up a backlog and incurred more late fees. Excluding late fees, the agents cost about $89,101 more per month. The results depend on the simulated demand, capacity and penalty rates. Validate those assumptions before estimating savings at a real plant.
+**Where the agents lost.** Downtime increased in 40 months. For seed 73044, agents had 74 breakdowns compared with 58 under fixed rules. Late delivery penalties drive the cost result. Removing those fees from the same bills leaves agent costs about **$90,191 higher** per month. Actual plant costs and safety require separate validation.
 
-![Monthly comparison with the 720-hour archive selected and direct links to the two logs for each seed](docs/screenshots/monthlyResults.png)
+Open **Performance Comparison → Held-out test · 50 months**. Choose **Inspect agents** or **Inspect FIFO** to review the largest downtime gap. Each row also links to both replays.
 
-Open **Performance Comparison** → **Saved benchmark** → **30 days · 720h**. Choose **Agents** or **FIFO** in any row. The reference archive starts with `320291`.
+![The held-out comparison with delivery, cost, downtime and replay links](docs/screenshots/held-out-comparison.png)
 
-[Monthly method and results](docs/monthly.md) · [All 50 pairs in JSON](docs/monthly-benchmark.json) · [100 replay logs and inputs in ZIP](output/benchmarks/EVAL-32029161bb3d4669a6e83c204100810c.zip) · [Separate 48-hour results](docs/results_note.md)
+[Results and limitations](docs/results_note.md) · [Generator and audit guide](docs/validation.md) · [All 100 replay logs and inputs](data/validation/EVAL-3e9719971f794671ab3e7d7615d82666.zip)
 
 ## Screenshot tour
 
-Expand a section to see the actual interface. Click a screenshot to inspect the values at full size.
+Expand any section for the interface tour. The gallery and original 68-page handbook show practice examples from earlier builds. Use the [held-out test](#monthly-results) for scored results.
 
 <details>
 <summary><strong>01 · Sign in, register and navigate on mobile</strong></summary>
@@ -253,6 +263,8 @@ Use the slider, **Next**, **Prev** or **Show in replay** to revisit one decision
 flowchart LR
     UI["React control tower"] --> API["FastAPI"]
     API --> T["SimPy factory"]
+    API --> D["AI4I sensor tree · advisory"]
+    API --> R["Frozen synthetic reports and logs"]
     T -->|Observations| S["Maintenance · Quality<br/>Scheduling · Materials"]
     S -->|Proposals| C["Coordinator"]
     C -->|Tool request| V{"Permissions and<br/>plant constraints"}
@@ -286,17 +298,17 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run test:e2e
 ```
 
-**Recorded checks** · [25 backend tests and 6 Chrome workflows passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
+**Recorded checks** · [33 backend tests and 8 Chrome workflows passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
 
 <details>
 <summary><strong>Reproduce the monthly results or audit the published archive</strong></summary>
 
 ```powershell
-.\backend\.venv\Scripts\python.exe backend\run_monthly.py
-.\backend\.venv\Scripts\python.exe backend\verify_monthly.py output\benchmarks\EVAL-32029161bb3d4669a6e83c204100810c.zip
+.\backend\.venv\Scripts\python.exe backend\run_holdout.py
+.\backend\.venv\Scripts\python.exe backend\verify_monthly.py data\validation\EVAL-3e9719971f794671ab3e7d7615d82666.zip
 ```
 
-The first command creates a new archive. The second verifies the included reference archive. Substitute the new ZIP path to verify your own run. The [audit guide](docs/monthly.md) describes the inputs, decision records and checks.
+The first command creates a new archive. The second verifies the included reference archive. Substitute the new ZIP path to verify your own run. The [audit guide](docs/validation.md) describes the inputs, decision records and checks.
 
 </details>
 
@@ -322,9 +334,9 @@ Open [localhost:5173](http://127.0.0.1:5173). Vite proxies `/api` to port 8000. 
 | If you want to… | Start here |
 | --- | --- |
 | Understand the project and manufacturing terms | [Plain-English guide](docs/START_HERE.md) |
-| Present the factory demo | [Manager script](docs/demo_script.md) · [Illustrated handbook](output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf) |
+| Present the factory demo | [Timed manager script](docs/manager-demo.md) · [Controls and FAQ](docs/demo_script.md) · [Illustrated handbook](output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf) |
 | Look up a request, component or rule | [Architecture and API](docs/architecture.md) · [Engineering presentation notes](docs/PROJECT_EXPLANATION_INTERNSHIP.md) |
 | Rehearse a client comparison | [Example files](docs/examples) · [Printable report](docs/examples/executive-summary.html) |
-| Check the evidence | [Monthly protocol](docs/monthly.md) · [Short experiment](docs/results_note.md) · [Tests](docs/testing.md) |
+| Check the evidence | [Frozen test](docs/validation.md) · [Results note](docs/results_note.md) · [Tests](docs/testing.md) |
 
 <p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#screenshot-tour">Back to the gallery ↑</a></p>

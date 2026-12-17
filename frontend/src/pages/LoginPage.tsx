@@ -38,7 +38,7 @@ export const LoginPage: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLo
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-100">MX1 Control Tower</h1>
-            <p className="text-xs text-slate-400">Multi-Agent Digital Twin Manufacturing Platform</p>
+            <p className="text-xs text-slate-400">Synthetic factory demo · Local simulation</p>
           </div>
         </div>
 

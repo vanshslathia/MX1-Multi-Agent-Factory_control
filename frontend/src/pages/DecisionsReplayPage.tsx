@@ -19,7 +19,10 @@ export const DecisionsReplayPage: React.FC<{ initialRun: string }> = ({initialRu
 
   useEffect(() => {
     let cancelled = false;
-    api.getBenchmarks().then(rows => {if (!cancelled) setArchives(rows)})
+    Promise.all([api.getBenchmarks(), api.getHoldout().catch(() => null)])
+      .then(([rows, test]) => {
+        if (!cancelled) setArchives(test ? [...rows, {...test, difficulty: 'Held-out test'}] : rows);
+      })
       .catch(e => {if (!cancelled) setError(e.message)});
     return () => { cancelled = true; };
   }, []);

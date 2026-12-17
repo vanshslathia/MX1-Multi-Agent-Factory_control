@@ -1,6 +1,7 @@
 # MX1 – Multi-Agent Factory Control Tower on a Digital Twin
 
-> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Select the matching duration before presenting figures.
+> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+
 ## Complete Project Explanation & Internship Presentation Guide
 
 ---

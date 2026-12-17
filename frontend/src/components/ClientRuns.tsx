@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Pin } from 'lucide-react';
 import { KPIs, SimulationStatus } from '../types/mx1';
 
@@ -9,14 +9,17 @@ type Summary = {
 type History = { last?: Summary; previous?: Summary; pin?: Summary };
 type Comparison = { active_run: SimulationStatus; ai_kpis: KPIs; baseline_kpis: KPIs; conflicts_resolved: unknown[] };
 
-export function useClientRuns(userId: number) {
-  const key = 'mx1.rounds.v1.' + userId;
-  const [history, setHistory] = useState<History>(() => {
+export function useClientRuns(userId: number, sharedDemo: boolean) {
+  // Older summaries were recorded against the shared demo, even for personal logins.
+  const key = (sharedDemo ? 'mx1.rounds.v1.' : 'mx1.rounds.client.') + userId;
+  const [latest, setLatest] = useState<{key: string; data: History}>();
+  const history = useMemo<History>(() => {
+    if (latest?.key === key) return latest.data;
     try { return JSON.parse(sessionStorage.getItem(key) || '{}') || {}; }
     catch { return {}; }
-  });
+  }, [key, latest]);
   function save(next: History) {
-    setHistory(next);
+    setLatest({ key, data: next });
     try { sessionStorage.setItem(key, JSON.stringify(next)); }
     catch { /* Retain in memory if browser storage is disabled. */ }
   }

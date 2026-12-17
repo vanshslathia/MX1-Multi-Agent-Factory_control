@@ -369,6 +369,19 @@ def benchmarks(plant: SimulationManager = Depends(get_plant)):
     return list_evaluations(plant.benchmark_dir)
 
 
+HOLDOUT_DIR = PROJECT_ROOT / "data" / "validation"
+HOLDOUT_ID = "EVAL-3e9719971f794671ab3e7d7615d82666"
+
+
+@router.get("/simulation/holdout")
+def held_out_results(_: User = Depends(get_current_user)):
+    """Read-only synthetic evidence, separate from all user workspaces."""
+    try:
+        return read_report(HOLDOUT_ID, HOLDOUT_DIR)
+    except FileNotFoundError:
+        raise HTTPException(404, "Bundled validation archive missing")
+
+
 @router.get("/simulation/results")
 def evaluation_results(evaluation_id: Optional[str] = None, plant: SimulationManager = Depends(get_plant)):
     if evaluation_id is None:
@@ -491,7 +504,8 @@ def replay_simulation_run(
 ):
     if run_id.startswith("EVAL-"):
         try:
-            return read_episode(run_id, plant.benchmark_dir)
+            directory = HOLDOUT_DIR if run_id.startswith(HOLDOUT_ID + "-") else plant.benchmark_dir
+            return read_episode(run_id, directory)
         except (FileNotFoundError, KeyError):
             raise HTTPException(status_code=404, detail="Benchmark episode not found")
     run = db.query(SimulationRunRecord).filter(SimulationRunRecord.run_id == run_id).first()

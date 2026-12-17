@@ -1,3 +1,4 @@
+import { ValidationSummary } from '../components/ValidationSummary';
 import React, { useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
@@ -17,7 +18,7 @@ export const ComparisonPage: React.FC<{ onReplay: (id: string) => void }> = ({on
   const [archives, setArchives] = useState<Benchmark[]>([]);
   const [selected, setSelected] = useState('');
   const [progressLabel, setProgressLabel] = useState('Loading saved benchmarks…');
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<any>(undefined);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,11 +36,11 @@ export const ComparisonPage: React.FC<{ onReplay: (id: string) => void }> = ({on
           return;
         }
         const saved = await api.getBenchmarks();
-        const result = await api.getEvalResults(selected);
+        const result = selected === 'holdout' ? await api.getHoldout() : await api.getEvalResults(selected);
         if (cancelled) return;
         setArchives(saved);
         setReport(result);
-      } catch { if (cancelled) return; setReport(null); }
+      } catch { if (cancelled) return; setReport(undefined); }
       setLoading(false);
     }
     load();
@@ -47,7 +48,18 @@ export const ComparisonPage: React.FC<{ onReplay: (id: string) => void }> = ({on
   }, [selected]);
 
   if (loading) return <div className="text-slate-400 text-sm">{progressLabel}</div>;
-  if (!report) return <div className="text-rose-400 text-sm">Failed to load evaluation report.</div>;
+  const heldOut = selected === 'holdout';
+  const tabs = <nav aria-label="Comparison source" className="flex flex-wrap gap-2">
+    {['Practice benchmarks', 'Held-out test \u00b7 50 months'].map((title, i) =>
+      <button key={title} aria-pressed={heldOut === Boolean(i)} onClick={() => setSelected(i ? 'holdout' : '')}
+        className="text-sm font-medium rounded-lg px-4 py-2 border border-slate-700 text-slate-300 aria-pressed:bg-cyan-950 aria-pressed:text-cyan-300 aria-pressed:border-cyan-700">
+        {title}
+      </button>)}
+  </nav>;
+  if (report === null) return (
+    <div className="space-y-4">{tabs}<p className="text-slate-300">No benchmarks yet. Start a comparison in Simulation Lab or view the held-out test.</p></div>
+  );
+  if (!report) return <div className="text-rose-400 text-sm">{tabs}Failed to load evaluation report.</div>;
 
   const s = report.summary;
   const costBreakdownData = Object.entries(report.avg_cost_breakdown || {}).map(([key, val]: [string, any]) => ({
@@ -62,7 +74,7 @@ export const ComparisonPage: React.FC<{ onReplay: (id: string) => void }> = ({on
         <div>
           <h1 className="text-2xl font-bold text-slate-100">Performance Comparison ({report.num_seeds} Paired Seeds)</h1>
           <p className="text-sm text-slate-400">
-            Bundled synthetic factory · {report.horizon_hours}h · AI Multi-Agent ({report.reasoning_source}) vs Rule-Based Baseline across Seeds {report.start_seed}–{report.start_seed + report.num_seeds - 1}.
+            Synthetic factory ({report.difficulty ?? 'reference'}) · {report.horizon_hours}h · AI Multi-Agent ({report.reasoning_source}) vs Rule-Based Baseline across Seeds {report.start_seed}–{report.start_seed + report.num_seeds - 1}.
           </p>
         </div>
         <span className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono">
@@ -70,7 +82,8 @@ export const ComparisonPage: React.FC<{ onReplay: (id: string) => void }> = ({on
         </span>
       </div>
 
-      {archives.length ? <label className="block text-xs text-slate-300">Saved benchmark
+      {tabs}
+      {heldOut ? <ValidationSummary report={report} onReplay={onReplay} /> : archives.length ? <label className="block text-xs text-slate-300">Saved benchmark
         <select aria-label="Saved benchmark" value={report.evaluation_id} onChange={e => setSelected(e.target.value)}
           className="ml-2 max-w-full bg-slate-900 rounded-lg p-2 border border-slate-700">
           {archives.map(b => <option key={b.evaluation_id} value={b.evaluation_id}>{benchmarkLabel(b)}</option>)}

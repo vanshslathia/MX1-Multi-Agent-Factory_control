@@ -1,8 +1,13 @@
 # How to demonstrate MX1 to a manager
 
-> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Select the matching duration before presenting figures.
+> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+
 
 Use the first five minutes for the business story. The second half covers data entry, all the controls and questions. Read the [plain-English guide](START_HERE.md) once before presenting.
+
+## Show how MX1 uses the dataset
+
+Open **Quality & Maintenance** and choose **Detected failure** in the AI4I panel. Expand **How the tree decided**, then switch to **Missed failure**. Use the [90-second script, results and limitations](AI4I-Manager-Guide.md). This check works before any orders are entered.
 
 ## Before the meeting
 
@@ -13,7 +18,7 @@ Set-Location D:\MX-1
 .\backend\.venv\Scripts\python.exe backend\start_demo.py
 ```
 
-2. Use Chrome, one fresh tab, 100% zoom. If the browser is narrow, open the menu at top left. Use the **8010** demo. It has a separate database and uses local policies. All users on the same server share one plant. Presets change saved data immediately. Use sample files only.
+2. Use Chrome, one fresh tab, 100% zoom. If the browser is narrow, open the menu at top left. Use the **8010** demo. It has a separate database and uses local policies. The built-in demo accounts share one plant. Use **Client Sign Up** for a separate factory with zero orders, zero stock and a clock at 0h. Presets change saved data immediately. Use sample files only.
 3. If this is a new installation or the build is missing, follow [Setup in the README](../README.md) first. No Claude account is needed.
 4. Keep [orders.csv](examples/orders.csv) and [inventory.xlsx](examples/inventory.xlsx) ready in `D:\MX-1\docs\examples`. Equivalent [orders.xlsx](examples/orders.xlsx) and [inventory.csv](examples/inventory.csv) are included.
 

@@ -8,10 +8,11 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
   const [seed, setSeed] = useState(status?.seed ?? 42);
   const [mode, setMode] = useState(status?.mode ?? 'ai_multi_agent');
   const [duration, setDuration] = useState(48);
+  const [difficulty, setDifficulty] = useState('reference');
   const [poId, setPoId] = useState('');
   const [evalProg, setEvalProg] = useState<any>({ status: 'idle', completed: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
-  const locked = busy || !status || status.completed || status.paused;
+  const locked = busy || !status || status.preview || status.completed || status.paused;
   const selectedPO = poId ? status?.open_pos.find(p => p.po_id === poId) : status?.open_pos[0];
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
     try {
       const p = await api.startEvaluation({
         num_seeds: 50,
-        start_seed: 1,
+        start_seed: 1, difficulty,
         horizon_hours: duration,
         ai_mode: mode === 'claude_live' ? 'claude_live' : 'ai_multi_agent',
       });
@@ -95,17 +96,20 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
             </div>
           </div>
 
+          {status?.preview && !status.kpis.total_orders && (
+            <p className="text-sm text-cyan-300">Add and save orders in Client Data &amp; AI Journey to start your simulation.</p>
+          )}
           <div className="flex flex-wrap gap-2.5 pt-1">
             <button
               onClick={() => start(true)}
-              disabled={busy}
+              disabled={busy || (status?.preview && !status.kpis.total_orders)}
               className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
             >
               <Zap className="w-4 h-4" /> Run Full 48h Simulation
             </button>
             <button
               onClick={() => start(false)}
-              disabled={busy}
+              disabled={busy || (status?.preview && !status.kpis.total_orders)}
               className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5"
             >
               <RotateCcw className="w-4 h-4" /> Reset Interactive
@@ -125,7 +129,7 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
               <StepForward className="w-4 h-4" /> Step +4h
             </button>
             <button
-              disabled={busy || !status || status.completed}
+              disabled={busy || !status || status.preview || status.completed}
               onClick={() => { setPlaying(false); execute(status?.paused ? api.resumeSim : api.pauseSim); }}
               className="px-3.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium flex items-center gap-1.5"
             >
@@ -200,6 +204,16 @@ export const SimulationLabPage: React.FC<{ watch: Watch }> = ({ watch }) => {
               <option value={720}>Full month · 720h · 360 orders</option>
             </select>
           </label>
+          <label className="block text-sm text-slate-200">Synthetic plant difficulty
+            <select aria-label="Synthetic plant difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value)}
+              disabled={evalProg.status === 'running'} className="ml-2 max-w-full rounded-lg bg-slate-950 border border-slate-700 p-2">
+              <option value="reference">Reference · fixed factory</option>
+              <option value="light">Light · smaller batches, more stock</option>
+              <option value="standard">Standard · generated plant</option>
+              <option value="stress">Stress · larger batches, less stock</option>
+            </select>
+          </label>
+          <p className="text-xs text-slate-400">Practice seeds 1–50. Generated plants vary stock, wear, suppliers, recipes, shifts and orders. The separate held-out test is in Performance Comparison.</p>
           <p className="text-xs text-slate-400">
             {duration === 720 ? '30 continuous days per run with new orders every day and a 24-hour forecast. Allow a few minutes for all 100 runs.' : 'Two days per run for a quick comparison.'}
             {' '}Completed pairs are saved for Performance Comparison and Decision History &amp; Replay.

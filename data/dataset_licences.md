@@ -32,8 +32,14 @@ All factory operational records in `data/synthetic/` are **100% synthetic** and 
 
 ## 3. Origin of the operating data and monthly workload
 
-The five factory JSON files are project-provided synthetic fixtures. The original authoring tool, prompts and model records are unavailable. Claude authorship is unverified. The sample BOMs and shift rosters are reused unchanged for the monthly protocol. No external API or customer dataset is used to generate monthly demand.
+The five factory JSON files are project-provided synthetic fixtures. The original authoring tool, prompts and model records are unavailable. Claude authorship is unverified. The reference practice profile keeps the sample BOMs and rosters fixed. The held-out test regenerates both from these templates. No external API or customer dataset is used to generate monthly demand.
 
 [monthly.py](../backend/app/evaluation/monthly.py) builds a new order book locally using NumPy PCG64 with seed × 1009 + 53. The simulator uses independent streams for machines (+11), quality (+23) and supply (+37). The paired controllers receive the same 360 order records. Fifteen consecutive 48-hour windows each reuse the 24 templates. Each order varies by −2 to +2 units and by up to 30 minutes in 15-minute steps. An arrival cannot move before the start of its window. The same shift moves its deadline to preserve its allowance. Every order receives a unique window prefix.
 
-The simulator runs continuously for 720 hours. Wear, work queues, inventory and outstanding purchases carry across windows. Shifts repeat every 24 hours. Local agents can plan purchases and work using a rolling 24-hour order forecast. All 360 orders count toward the monthly OTIF denominator, including missed orders. The archive stores the original fixture bytes, their SHA-256 hashes, the generated demand for each seed and its canonical digest. See [monthly results](../docs/monthly.md).
+The simulator runs continuously for 720 hours. Wear, work queues, inventory and outstanding purchases carry across windows. Shifts repeat every 24 hours. Local agents can plan purchases and work using a rolling 24-hour order forecast. All 360 orders count toward the monthly OTIF denominator, including missed orders. The archive stores the original fixture bytes, their SHA-256 hashes, the generated demand for each seed and its canonical digest. The [practice protocol](../docs/monthly.md) documents the earlier reference profile.
+
+## 4. Generated plants and test archives
+
+[synthetic.py](../backend/app/evaluation/synthetic.py) uses a separate PCG64 stream (seed × 1009 + 71) for wear, starting health, torque, stock, supplier lead times, metal quantities in the recipes and shift staffing. Each generated plant carries a synthetic label. [Regenerate the scenarios](../docs/validation.md) without a database or an external service.
+
+**Rights and scope.** The factory templates, generated operating records and replay ZIPs are project-created synthetic material. No separate third-party dataset licence applies to those fixtures. No separate reuse licence for them has been granted here. The UCI data retains its CC BY 4.0 licence and attribution above. The demonstration uses synthetic inputs only. Any real customer records require written authorization.

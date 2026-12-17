@@ -1,6 +1,9 @@
 # MX1 in everyday words
 
-> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Select the matching duration before presenting figures.
+> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+
+
+**New to predictive maintenance?** Try [the AI4I walkthrough](AI4I-Manager-Guide.md) for a five-sensor example, an honest look at missed alerts, and a manager script.
 
 **The whole idea in one sentence**  
 MX1 lets a manager try a factory decision on a computer, see what it might cost and check what could go wrong before changing a real shift.

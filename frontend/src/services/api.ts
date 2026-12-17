@@ -1,3 +1,5 @@
+import type { Ai4iCheck, Ai4iEvidence, Ai4iSensors } from '../types/mx1';
+
 const TOKEN_KEY = 'mx1_auth_token';
 
 export function getToken(): string | null {
@@ -45,11 +47,12 @@ export interface Benchmark {
   num_seeds: number;
   start_seed: number;
   horizon_hours: number;
+  difficulty?: string;
   ai_mode: string;
 }
 
 export function benchmarkLabel(b: Benchmark) {
-  return [b.horizon_hours === 720 ? '30 days · 720h' : b.horizon_hours + 'h', b.num_seeds + ' pairs',
+  return [b.horizon_hours === 720 ? '30 days · 720h' : b.horizon_hours + 'h', b.num_seeds + ' pairs', b.difficulty ?? 'reference',
     b.ai_mode === 'claude_live' ? 'Claude' : 'Local', new Date(b.completed_at).toLocaleString(), b.evaluation_id.slice(5, 11)].join(' · ');
 }
 
@@ -78,6 +81,10 @@ export const api = {
   getOrders: () => apiRequest<any>('/api/factory/orders'),
   getInventory: () => apiRequest<any>('/api/factory/inventory'),
   getQuality: () => apiRequest<any>('/api/factory/quality'),
+  ai4iEvidence: () => apiRequest<Ai4iEvidence>('/api/maintenance/ai4i'),
+  checkSensors: (reading: Ai4iSensors) => apiRequest<Ai4iCheck>('/api/maintenance/ai4i/check', {
+    method: 'POST', body: JSON.stringify(reading),
+  }),
   getMaintenance: () => apiRequest<any>('/api/factory/maintenance'),
 
   getAgents: () => apiRequest<any>('/api/agents'),
@@ -103,13 +110,14 @@ export const api = {
       method: 'POST',
     }),
 
-  startEvaluation: (body: { num_seeds: number; start_seed: number; horizon_hours: number; ai_mode: string }) =>
+  startEvaluation: (body: { num_seeds: number; start_seed: number; horizon_hours: number; ai_mode: string; difficulty?: string }) =>
     apiRequest<any>('/api/simulation/evaluate', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
   getEvalProgress: () => apiRequest<any>('/api/simulation/evaluate/status'),
   getBenchmarks: () => apiRequest<Benchmark[]>('/api/simulation/benchmarks'),
+  getHoldout: () => apiRequest<any>('/api/simulation/holdout'),
   getEvalResults: (id = '') => apiRequest<any>('/api/simulation/results' + (id ? '?evaluation_id=' + encodeURIComponent(id) : '')),
 
   getDecisions: (params: { run_id?: string; agent_name?: string; decision_status?: string } = {}) => {

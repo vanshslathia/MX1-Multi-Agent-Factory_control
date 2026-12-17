@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+
+test('frozen test stays separate from practice and opens either side of a loss', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 500) errors.push(r.url()) });
+  const click = (name: string) => page.getByRole('button', {name}).first().click();
+  await page.goto('/');
+  await click('Sign In to Control Tower');
+  await click('Simulation Lab');
+  const difficulty = page.getByLabel('Synthetic plant difficulty');
+  await difficulty.selectOption('stress');
+  await expect(difficulty).toHaveValue('stress');
+  await click('Launch 50');
+  await expect(page.getByText('running', {exact:true})).toBeVisible();
+  await expect(page.getByText('completed', {exact:true})).toBeVisible({timeout:30000});
+  await click('Performance Comparison');
+  await expect(page.getByText(/Synthetic factory \(stress\)/)).toBeVisible();
+  await click('Held-out test');
+  await expect(page.getByText('50 of 50 pairs')).toBeVisible();
+  await expect(page.getByText(/More downtime in 40 months/)).toBeVisible();
+  await expect(page.getByText(/90,191 above FIFO/)).toBeVisible();
+  await expect(page.getByRole('button', {name:/Replay agents seed/})).toHaveCount(50);
+  await click('Inspect agents');
+  await expect(page.getByText(/Benchmark · Seed 73044 · Agents/)).toBeVisible();
+  const selector = page.getByLabel('Replay run');
+  await expect(selector).toHaveValue(/-AI-S73044$/);
+  await selector.selectOption((await selector.inputValue()).replace('-AI-', '-RB-'));
+  await expect(page.getByText(/Benchmark · Seed 73044 · FIFO/)).toBeVisible();
+  await click('Performance Comparison');
+  await click('Held-out test');
+  await click('Practice benchmarks');
+  await expect(page.getByRole('button', {name:'Practice benchmarks'})).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});

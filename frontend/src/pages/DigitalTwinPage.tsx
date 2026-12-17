@@ -1,3 +1,4 @@
+import { ModelSummary } from '../components/MaintenanceModel';
 import { useRun } from '../services/watch';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Cpu, Edit3, Save, ShieldAlert, Wrench } from 'lucide-react';
@@ -112,7 +113,7 @@ export const DigitalTwinPage: React.FC = () => {
                             <text x="40" y="40" textAnchor="middle" fontSize="15" fontWeight="600" fill="white">{+m.health_score.toFixed(1)}%</text>
                             <text x="40" y="53" textAnchor="middle" fontSize="9" fill="#94a3b8">HEALTH</text>
                           </svg>
-                          <div className="text-xs text-slate-400">Failure risk
+                          <div className="text-xs text-slate-400">Simulator risk
                             <div className="text-base text-slate-100 tabular-nums">{(m.failure_probability * 100).toFixed(1)}%</div>
                             {m.scheduled_pm_requested && <div className="text-sky-300">PM queued</div>}
                           </div>
@@ -219,6 +220,11 @@ export const DigitalTwinPage: React.FC = () => {
                 <div className="text-base font-mono font-semibold text-slate-100 mt-0.5">{selected.operating_condition.temp_delta_k} K</div>
               </div>
             </div>
+
+            {selected.ai4i && <div className="bg-slate-950 p-3 border border-slate-800 rounded-lg space-y-2">
+              <ModelSummary check={selected.ai4i}/>
+              <p className="text-[11px] text-slate-400">The decision tree checks sensor patterns separately from simulator risk. Explore test cases in Quality &amp; Maintenance.</p>
+            </div>}
 
             <div>
               <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">

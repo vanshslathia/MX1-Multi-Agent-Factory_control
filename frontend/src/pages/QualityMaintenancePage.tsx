@@ -1,3 +1,5 @@
+import { MaintenanceModel } from '../components/MaintenanceModel';
+import type { Machine } from '../types/mx1';
 import { useRun } from '../services/watch';
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Users, Wrench } from 'lucide-react';
@@ -26,6 +28,10 @@ export const QualityMaintenancePage: React.FC = () => {
           QA lot holds, defect inspections, AI4I machine health, preventive/corrective maintenance records, and shift technician rosters.
         </p>
       </div>
+
+      <MaintenanceModel machines={maint.machines.map((m: Machine) => ({
+        id: m.machine_id, reading: m.operating_condition, check: m.ai4i,
+      }))}/>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quality Section */}

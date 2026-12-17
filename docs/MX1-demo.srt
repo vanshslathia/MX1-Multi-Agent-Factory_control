@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:10,000
+Ashish, imagine an urgent order is running and its machine needs service. Can we protect delivery and still work safely?
+
+2
+00:00:10,000 --> 00:00:20,000
+This is a local factory simulation. I’m using the shared demo account and loading twenty-four synthetic orders. No client records are involved.
+
+3
+00:00:20,000 --> 00:00:30,000
+Each order has a quantity and a deadline. Five machines on two lines have different speeds, wear levels and repair costs.
+
+4
+00:00:30,000 --> 00:00:40,000
+These are the available parts. The bill of materials is a recipe showing exactly how many parts each finished unit needs.
+
+5
+00:00:40,000 --> 00:00:50,000
+Before production starts, four specialists check delivery, stock, maintenance and quality. They use programmed local policies. Claude is disconnected.
+
+6
+00:00:50,000 --> 00:01:00,000
+We give both controllers the same starting conditions. I can download a summary of this practice run for review.
+
+7
+00:01:00,000 --> 00:01:10,000
+This dashboard shows the active simulation. Here I look at completed orders, production and operating costs. The scored test comes later.
+
+8
+00:01:10,000 --> 00:01:20,000
+Let’s start again using seed forty-two. A seed makes the example repeatable. We stop at hour one with a job running.
+
+9
+00:01:20,000 --> 00:01:30,000
+This is our digital twin, a working copy of the factory. Watch the assembly machine, M two, while it is processing an order.
+
+10
+00:01:30,000 --> 00:01:40,000
+I’m adding heat and wear during production. Maintenance wants to stop for service, but scheduling wants to protect the deadline.
+
+11
+00:01:40,000 --> 00:01:50,000
+Here is the conflict recorded at hour one. The coordinator compares planned service with the expected repair and downtime costs of waiting.
+
+12
+00:01:50,000 --> 00:02:00,000
+Service is estimated to cost four hundred and thirty-three dollars less. The simulator queues it at the next safe batch boundary.
+
+13
+00:02:00,000 --> 00:02:10,000
+Now I advance four hours. The production timeline shows when each machine actually worked and when it stopped for service.
+
+14
+00:02:10,000 --> 00:02:20,000
+Click a block to trace one order. Filter by line to see what was running elsewhere during the same period.
+
+15
+00:02:20,000 --> 00:02:30,000
+Stock and incoming deliveries are separate. A purchase order tells us what is coming. The simulator checks materials before allowing production.
+
+16
+00:02:30,000 --> 00:02:40,000
+We also trained a small decision tree on eight thousand synthetic sensor readings from the U C I predictive maintenance dataset.
+
+17
+00:02:40,000 --> 00:02:50,000
+This test reading triggered an alert. We can follow the exact sensor checks and compare the prediction with the recorded failure.
+
+18
+00:02:50,000 --> 00:03:00,000
+The tree caught forty-four of sixty-one failures on unseen readings. Here it missed an overstrain failure. A quiet screen cannot guarantee safety.
+
+19
+00:03:00,000 --> 00:03:10,000
+Here the tree raised an unnecessary alert. We recorded three false alarms. The tree advises a reviewer and cannot override the simulator.
+
+20
+00:03:10,000 --> 00:03:20,000
+For practice we can change plant difficulty. Stress gives us larger batches and less stock. The final test used a separate set of seeds.
+
+21
+00:03:20,000 --> 00:03:30,000
+Here are fifty previously reserved months. We simulated each twice, giving local agents and fixed rules identical starting conditions and orders.
+
+22
+00:03:30,000 --> 00:03:40,000
+On time and in full means the complete order met its deadline. Agents achieved about fifty-eight percent, compared with eighteen percent for fixed rules.
+
+23
+00:03:40,000 --> 00:03:50,000
+Agents cost about six hundred and eighty-six thousand simulated dollars less per month. All fifty pairs improved on both delivery and cost.
+
+24
+00:03:50,000 --> 00:04:00,000
+Downtime increased in forty months, averaging twenty-seven extra machine-hours across all fifty. In the worst gap, agents had sixteen more breakdowns.
+
+25
+00:04:00,000 --> 00:04:10,000
+This is the month with the largest downtime gap. I can step through what was proposed, what was chosen and what actually happened.
+
+26
+00:04:10,000 --> 00:04:20,000
+Here is the same month using fixed service intervals and first-in, first-out scheduling. Both decision logs are available for review.
+
+27
+00:04:20,000 --> 00:04:30,000
+Late penalties drive the savings. Remove those fees from the same bills and agents cost about ninety thousand dollars more per month.
+
+28
+00:04:30,000 --> 00:04:40,000
+These intervals show how precise our average differences are across simulated months. Both favor the agents under these assumptions.
+
+29
+00:04:40,000 --> 00:04:50,000
+All one hundred runs recorded zero hard constraint violations. This is evidence about the simulator. It cannot certify safety on real equipment.
+
+30
+00:04:50,000 --> 00:05:00,000
+My recommendation is to validate downtime and late fees against approved factory records before any pilot. This local demonstration incurred no additional spend.

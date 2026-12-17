@@ -1,5 +1,7 @@
 # MX1 monthly experiment and replay
 
+> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+
 This is the 30-day verification protocol. Keep the original 48-hour experiment for the short demonstration. Both experiments use the same simulated factory. These measurements used local policies only.
 
 ## Show the finished result

@@ -29,6 +29,15 @@ export function App() {
   };
 
   useEffect(() => {
+    // Discard stale plant data when another tab switches the signed-in account.
+    const onAuthChange = (event: StorageEvent) => {
+      if (event.key === 'mx1_auth_token' || event.key === null) window.location.reload();
+    };
+    window.addEventListener('storage', onAuthChange);
+    return () => window.removeEventListener('storage', onAuthChange);
+  }, []);
+
+  useEffect(() => {
     const token = getToken();
     if (!token) {
       setCheckingAuth(false);
@@ -55,6 +64,7 @@ export function App() {
       // ignore
     }
     clearToken();
+    setReplayId('');
     watch.setStatus(null);
     setUser(null);
   };

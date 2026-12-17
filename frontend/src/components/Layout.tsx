@@ -109,7 +109,7 @@ export const Layout: React.FC<LayoutProps> = ({
           {simStatus && (
             <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-xs space-y-1">
               <div className="flex items-center justify-between text-slate-400">
-                <span>Active Run</span>
+                <span>{simStatus.preview ? 'Ready to start' : 'Active Run'}</span>
                 <span className="font-mono text-cyan-400">Seed {simStatus.seed}</span>
               </div>
               <div className="text-slate-200 font-medium truncate">{modeLabel}</div>
@@ -152,6 +152,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 border ${violations ? 'text-rose-300 bg-rose-500/10 border-rose-500/30' : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'}`}>
                 <ShieldCheck size={15}/> Safety &amp; Quality Shield: {violations} Violations
               </span>
+              <span className="text-xs text-cyan-300">Synthetic demo</span>
               <button onClick={() => onSelectPage('quality')} className={simStatus.active_breakdowns.length ? 'text-rose-300' : ''} title={simStatus.active_breakdowns.join(', ')}>
                 Active breakdowns · {simStatus.active_breakdowns.length}</button>
               <button onClick={() => onSelectPage('quality')} className={simStatus.held_lots.length ? 'text-amber-300' : ''} title={simStatus.held_lots.join(', ')}>
