@@ -2,7 +2,7 @@
 
 ## Local model integration
 
-The production build and all **48 backend tests and 10 Chrome workflows** passed. The live browser test requires local Qwen3 4B. The other workflows need no model or credentials. After setup, enable the optional local-only test in PowerShell with the following commands.
+The production build and all **48 backend tests and 11 Chrome workflows** passed. The live browser test requires local Qwen3 4B. The other workflows need no model or credentials. After setup, enable the optional local-only test in PowerShell with the following commands.
 
 ```powershell
 $env:MX1_LIVE_OLLAMA = "1"
@@ -10,8 +10,10 @@ npm.cmd --prefix frontend run test:e2e
 ```
 
 - [Backend coverage](../backend/tests/test_ollama.py) includes provider isolation, controlled override of the policy winner, missing models, invalid responses, redirects, step interruption, replay, private routes and paired archives. The Claude adapter was stubbed. No external inference was performed.
-- [Chrome coverage](../frontend/e2e/ollama.spec.ts) includes offline status, provider selectors, a real M2 disruption, local replay and a 12-hour client comparison with an exported report. A [separate real 48-hour run](ollama.md) records all 159 decisions and both controllers for seed 42.
+- [Chrome coverage](../frontend/e2e/ollama.spec.ts) includes offline status, provider selectors, both recorded example buttons, a real M2 disruption, local replay and a 12-hour client comparison with an exported report. A [separate real 48-hour run](ollama.md) records all 159 decisions and both controllers for seed 42.
 - The original [frozen test](validation.md) was repeated with the new reproduction command. All input hashes, summary values and pair scores matched the reference after excluding run identifiers and timestamps.
+
+The [overview regression test](../frontend/e2e/factory.spec.ts) runs the synthetic factory with local policies, checks the active provider label and confirms that the dashboard does not display an unrelated Claude configuration warning.
 
 ## Earlier client isolation and AI4I checks
 

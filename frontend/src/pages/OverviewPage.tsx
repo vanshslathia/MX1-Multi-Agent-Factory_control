@@ -11,8 +11,8 @@ import {
   BarChart,
   Bar,
 } from 'recharts';
-import { AlertTriangle, CheckCircle2, Clock, Cpu, DollarSign, PackageCheck, ShieldAlert } from 'lucide-react';
-import { api } from '../services/api';
+import { CheckCircle2, Clock, Cpu, DollarSign, PackageCheck, ShieldAlert } from 'lucide-react';
+import { api, providerLabel } from '../services/api';
 
 export const OverviewPage: React.FC<{ onRefreshGlobal: () => void }> = () => {
   const [data, setData] = useState<any>(null);
@@ -48,20 +48,12 @@ export const OverviewPage: React.FC<{ onRefreshGlobal: () => void }> = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-100">Executive Control Tower Overview</h1>
-          <p className="text-sm text-slate-400">
-            Run <span className="font-mono text-cyan-400">{data.run_id}</span> · Seed {data.seed} · Mode:{' '}
-            <span className="text-slate-200 font-medium">{data.mode === 'ollama_local' ? 'Ollama · Qwen3 4B' : data.reasoning_source}</span>
-          </p>
-        </div>
-        {data.mode === 'ai_multi_agent' && !data.claude_status?.claude_available && (
-          <div className="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Claude API key not set — running labeled Local Multi-Agent Policy Fallback</span>
-          </div>
-        )}
+      <div>
+        <h1 className="text-2xl font-bold text-slate-100">Executive Control Tower Overview</h1>
+        <p className="text-sm text-slate-400">
+          Run <span className="font-mono text-cyan-400">{data.run_id}</span> · Seed {data.seed} · Mode{' '}
+          <span className="text-slate-200 font-medium">{providerLabel(data.mode)}</span>
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

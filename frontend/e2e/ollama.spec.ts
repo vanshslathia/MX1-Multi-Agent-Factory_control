@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('Ollama selector, local model health and Claude option', async ({page}) => {
+test('Ollama selector, local model health and Claude option', async ({page}, info) => {
   await page.goto('/');
   await page.getByRole('button', {name:'Sign In to Control Tower'}).click();
   await page.getByRole('button', {name:'Simulation Lab'}).first().click();
@@ -20,6 +20,8 @@ test('Ollama selector, local model health and Claude option', async ({page}) => 
   await page.getByRole('button',{name:'Replay Qwen3 4B'}).click();
   await expect(page.getByText(/Qwen3 4B · Local replay/)).toBeVisible();
   await expect(page.getByText(/Benchmark · Seed 42 · Agents · 48h/)).toBeVisible();
+  await expect(page.getByText(/Step 1 \/ 159/)).toBeVisible();
+  await page.screenshot({path:info.outputPath('ollama-replay.png'), animations:'disabled'});
   await page.getByRole('button',{name:'Replay matched FIFO'}).click();
   await expect(page.getByText(/Benchmark · Seed 42 · FIFO · 48h/)).toBeVisible();
 });

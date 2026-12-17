@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp; · &nbsp;
+  <a href="#run-qwen3-4b-locally"><strong>Ollama &amp; Qwen3</strong></a> &nbsp; · &nbsp;
   <a href="#the-hour-one-demo"><strong>Live demo</strong></a> &nbsp; · &nbsp;
   <a href="#screenshot-tour"><strong>Screenshot tour</strong></a> &nbsp; · &nbsp;
   <a href="#monthly-results"><strong>Results</strong></a> &nbsp; · &nbsp;
@@ -18,7 +19,7 @@ MX1 lets you try both approaches in a virtual factory. Four specialists watch ma
 
 **[Watch the five-minute demo](output/MX1-demo.mp4)** · [Exact manager script](docs/manager-demo.md) · [One-page results PDF](output/pdf/MX1-Results.pdf) · [Browse all 50 test months](docs/holdout.json)
 
-**Running cost · ₹0 incremental.** The demonstration runs on an existing computer with open-source application libraries, local decision policies and synthetic data. No paid APIs, billing trials, cloud services or live Claude calls were used. The app runs locally. The recording uses offline narration and captions.
+**Running cost · ₹0 incremental.** The demonstration runs on an existing computer with open-source application libraries, local policies, Ollama and synthetic data. No paid APIs, billing trials, cloud services or live Claude calls were used. The app runs locally. The recording uses offline narration and captions.
 
 ## Quick start
 
@@ -59,13 +60,50 @@ Open **[localhost:8010](http://127.0.0.1:8010)**, click **Client Journey** to fi
 
 ## Run Qwen3 4B locally
 
-**[Ollama setup, test results and presentation guide](docs/ollama.md)** · [Download the 48-hour example with both replays](data/examples/EVAL-9ccf094c3e914bf78d3e6a9d7d606933.zip)
+**[Ollama setup guide](docs/ollama.md)** · [Download the paired replays](data/examples/EVAL-9ccf094c3e914bf78d3e6a9d7d606933.zip) · [See the test record](docs/testing.md)
 
-In **Simulation Lab**, choose **Ollama · Qwen3 4B (Local)** and **Reset Interactive**. The same provider is available in Step 2 of **Client Data & AI Journey**. MX1 generates eligible tool calls. Qwen votes separately for the four specialists and makes the Coordinator’s decision. The simulator checks each approved tool. Claude remains an optional external provider. The default is the original local policy.
+One local model takes five roles. The four specialists review actions for maintenance, quality, scheduling and materials. Qwen then acts as Coordinator and decides which actions to approve or defer. MX1 supplies the tool arguments, calculates the dollar estimates and checks each action against simulator constraints.
 
-For an instant walkthrough open **Decision History & Replay → Replay Qwen3 4B**, then **Replay matched FIFO**. This synthetic 48-hour example uses seed 42. The historical video and 50-month test describe the original local policy. No 50-month performance claim is made for Qwen.
+| Control mode | What makes the decisions | Access |
+| --- | --- | --- |
+| Local policy · default | Programmed specialist and Coordinator rules | Included with MX1 |
+| Ollama · Qwen3 4B | Local language model with structured choices | Local server and model weights |
+| Claude API | Anthropic tool calls | Optional external credentials, charges may apply |
+| FIFO baseline | Oldest eligible order first and fixed service intervals | Included with MX1 |
 
-![Qwen chooses service during a live synthetic M2 shock](docs/screenshots/ollama-local-votes.png)
+### Try the live M2 conflict
+
+1. With [Ollama](https://ollama.com/download) running on the backend computer, use `ollama pull qwen3:4b` to install the model. MX1 checks `127.0.0.1:11434`. The local path needs no API key.
+2. In the shared demo account, select **Client Data & AI Journey → Load Full 24-Order Plant**. This replaces the demo inputs.
+3. In **Simulation Lab**, set seed **42**, choose **Ollama · Qwen3 4B (Local)**, and click **Reset Interactive**. Keep Auto-Play off.
+4. At hour 1, click **Trigger M2 thermal / wear spike**. Open **AI Agent Control Room** to see the specialist votes, Coordinator choice and simulator outcome.
+
+![Simulation Lab with Qwen3 4B installed and the M2 disruption available](docs/screenshots/ollama-local-lab.png)
+
+In this live example, Qwen chose service at the next safe batch boundary. The simulator estimated **$1,354.75** for service and **$1,787.75** for waiting. The $433 difference is an estimate for this decision.
+
+![The Qwen Coordinator chooses service for M2 while ORD-1001 is running](docs/screenshots/ollama-local-votes.png)
+
+### Qwen results for one 48-hour run
+
+In a separate comparison without the injected shock, both controllers received the same **24 synthetic orders** at seed **42**. Qwen delivered four more orders on time and reduced simulated cost by **$19,382.31**.
+
+| Measure | FIFO | Qwen3 4B |
+| --- | ---: | ---: |
+| Complete orders delivered on time | 11 of 24 | **15 of 24** |
+| On-time and in-full delivery | 45.83% | **62.50%** |
+| Simulated operating cost | $58,167.44 | **$38,785.13** |
+| Machine downtime | 26.82 h | **21.91 h** |
+| Breakdowns | 6 | **3** |
+| Recorded hard-constraint violations | 0 | 0 |
+
+The run took about **224 seconds** after warm-up on a laptop with a 4 GB RTX 3050. Qwen made 126 local calls. Of 159 candidate actions, 96 executed and 63 were rejected. The rejected actions included two reservations blocked by the simulator because stock was insufficient.
+
+**Replay without installing Ollama.** Open **Decision History & Replay → Replay Qwen3 4B**. Select **Next** to inspect the decisions, or **Replay matched FIFO** to review the baseline. Both replays ship with the app.
+
+![Qwen3 replay at seed 42 showing the recorded observation, decision and tool outcome](docs/screenshots/ollama-replay.png)
+
+> **Scope of the evidence** · This is one Qwen practice case. The [50-month held-out results](#monthly-results) and five-minute recording use the original local policy. The Qwen example carries no claim about performance across 50 months.
 
 ## AI4I maintenance check
 
@@ -179,7 +217,7 @@ Choose **Export Summary Report** to download printable HTML. Open it in your bro
 <details>
 <summary><strong>04 · Executive Overview — delivery, cost and production</strong></summary>
 
-Review output, customer deadlines, machine use, stock alerts and the largest expense categories. The example below shows a single 48-hour run at seed 42.
+Review output, customer deadlines, machine use, stock alerts and the largest expense categories. The mode beside the seed identifies the controller. This 48-hour example uses the default local policy at seed 42.
 
 ![Executive dashboard with 485 units, 83.33% OTIF and the cost chart](docs/screenshots/overview.png)
 
@@ -310,7 +348,21 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run test:e2e
 ```
 
-**Recorded checks** · [48 backend tests and 10 Chrome workflows including the optional live Ollama test passed](docs/testing.md). The production build passed. Live Claude responses and physical plant connections were outside the test scope.
+To include the live local model workflow, start Ollama with Qwen3 4B installed and set the following flag before running Playwright.
+
+```powershell
+$env:MX1_LIVE_OLLAMA = "1"
+npm.cmd --prefix frontend run test:e2e
+```
+
+| Verified locally | Result |
+| --- | --- |
+| Python backend | 48 tests passed |
+| Chrome end-to-end | 11 workflows passed, including the live Qwen3 run |
+| TypeScript and Vite production build | Passed |
+| Frozen local-policy benchmark | All 100 replays verified |
+
+The [test record](docs/testing.md) covers the live M2 disruption, client report export, replay, invalid model responses and simulator safeguards. Claude routing was tested with a stub. No paid requests or physical factory connections were used.
 
 <details>
 <summary><strong>Reproduce the monthly results or audit the published archive</strong></summary>

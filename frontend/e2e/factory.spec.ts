@@ -13,6 +13,34 @@ test.beforeEach(async ({page}) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
+test('executive overview labels the local provider without a Claude key warning', async ({page:p}, info) => {
+  await click(p, 'Load Full 24');
+  await expect(p.getByRole('button',{name:'Production Orders (24)'})).toBeEnabled();
+  await click(p, 'Simulation Lab');
+  await p.getByLabel('Control Mode').selectOption('ai_multi_agent');
+  await Promise.all([
+    p.waitForResponse(r => r.url().endsWith('/api/simulation/start') && r.ok()),
+    click(p, 'Run Full'),
+  ]);
+  await expect(p.locator('header')).toContainText('48h / 48h');
+  await click(p, 'Executive Overview');
+  await expect(p.getByText('Total Operational Cost', {exact:true})).toBeVisible();
+  await expect(p.locator('main').getByText('Local policy', {exact:true})).toBeVisible();
+  await expect(p.getByText(/Claude API key not set|running labeled Local Multi-Agent/)).toHaveCount(0);
+  // Recharts draws SVG paths in JavaScript. Capture the final frame for the README.
+  await p.locator('.recharts-bar-rectangle path').first().waitFor({state:'visible'});
+  await p.locator('main').evaluate(el => new Promise<void>(resolve => {
+    const done = () => {observer.disconnect(); resolve()};
+    let timer = window.setTimeout(done, 300);
+    const observer = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(done, 300);
+    });
+    observer.observe(el, {subtree:true, attributes:true, attributeFilter:['d', 'width']});
+  }));
+  await p.screenshot({path:info.outputPath('overview.png'), animations:'disabled'});
+});
+
 test('interactive shocks, watch, machines, timeline, replay and benchmark', async ({page: p}, info) => {
   const press = (name: string | RegExp) => click(p, name);
   const clock = (n: number) => expect(p.locator('header')).toContainText(n + 'h / 48h');
