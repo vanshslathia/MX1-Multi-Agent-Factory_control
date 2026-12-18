@@ -5,21 +5,23 @@
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp; · &nbsp;
   <a href="#run-qwen3-4b-locally"><strong>Ollama &amp; Qwen3</strong></a> &nbsp; · &nbsp;
-  <a href="#the-hour-one-demo"><strong>Live demo</strong></a> &nbsp; · &nbsp;
+  <a href="#m2-maintenance-scenario"><strong>Simulation example</strong></a> &nbsp; · &nbsp;
   <a href="#screenshot-tour"><strong>Screenshot tour</strong></a> &nbsp; · &nbsp;
   <a href="#monthly-results"><strong>Results</strong></a> &nbsp; · &nbsp;
-  <a href="output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf"><strong>68-page handbook ↗</strong></a>
+  <a href="#documentation"><strong>Documentation</strong></a>
 </p>
 
-**An urgent order is on the assembly line. Machine M2 is wearing out. Do you stop for service or risk a breakdown?**
+# MX1 · Multi-Agent Factory Control Tower
 
-MX1 lets you try both approaches in a virtual factory. Four specialists watch maintenance, quality, scheduling and materials. A Coordinator weighs their proposals, the simulator checks each action, and a replay shows what happened to the order.
+MX1 simulates a two-line, five-machine factory in SimPy. Four specialist agents monitor maintenance, quality, scheduling and materials. A Coordinator resolves competing requests, and the simulator checks each action against safety, stock and quality rules.
+
+Run the same synthetic orders under different controllers, compare delivery times and costs, and replay individual decisions. For example, when an assembly machine starts to overheat during an urgent order, MX1 records the estimated cost of servicing it now or waiting, then tracks when the machine actually stops.
 
 ![The digital twin at hour one with ORD-1001 on M2, the amber line and the machine’s 31% health dial](docs/screenshots/twin.png)
 
-**[Watch the five-minute demo](output/MX1-demo.mp4)** · [Exact manager script](docs/manager-demo.md) · [One-page results PDF](output/pdf/MX1-Results.pdf) · [Browse all 50 test months](docs/holdout.json)
+**[Watch the five-minute demo](output/MX1-demo.mp4)** · [Video captions](docs/MX1-demo.srt) · [One-page results PDF](output/pdf/MX1-Results.pdf) · [Browse all 50 test months](docs/holdout.json)
 
-**Running cost · ₹0 incremental.** The demonstration runs on an existing computer with open-source application libraries, local policies, Ollama and synthetic data. No paid APIs, billing trials, cloud services or live Claude calls were used. The app runs locally. The recording uses offline narration and captions.
+**Local running cost · ₹0 incremental.** The recorded tests used existing hardware, open-source libraries and synthetic data. The local policy and Ollama modes require no paid APIs or cloud services. The video uses the local policy and includes offline narration and captions.
 
 ## Quick start
 
@@ -109,13 +111,13 @@ The run took about **224 seconds** after warm-up on a laptop with a 4 GB RTX 305
 
 Open **Quality & Maintenance → Detected failure → How the tree decided**. The classifier reads five sensors and shows the comparisons behind each alert. Try **Missed failure** or edit torque in the panel without affecting your factory.
 
-The decision tree trained on 8,000 synthetic UCI readings. On 2,000 held-out readings, MX1 flagged **44 of 61 failures** with **3 false alarms**. It withheld a verdict on 16 readings outside the training range, including three failures. This checks current readings independently of the simulator's maintenance policy. [Training details, limitations and manager script](docs/AI4I-Manager-Guide.md)
+The decision tree trained on 8,000 synthetic UCI readings. On 2,000 held-out readings, MX1 flagged **44 of 61 failures** with **3 false alarms**. It withheld a verdict on 16 readings outside the training range, including three failures. This checks current readings independently of the simulator's maintenance policy. [Model training, test cases and limitations](docs/ai4i.md)
 
 ![MX1 explaining an AI4I alert for a held-out power failure](docs/screenshots/ai4i-evidence.png)
 
-## The hour-one demo
+## M2 maintenance scenario
 
-| Step | On screen | What to look for |
+| Step | Action | Expected behavior |
 | --- | --- | --- |
 | 1 | **Client Data & AI Journey** → **Load Full 24-Order Plant** | The full preset gives M2 a job at hour one. |
 | 2 | **Simulation Lab** → seed `42` → **AI Multi-Agent (Policy Fallback)** → **Reset Interactive** | Wait for `1h / 48h` and `ORD-1001`. Leave Auto-Play off. |
@@ -126,7 +128,7 @@ The decision tree trained on 8,000 synthetic UCI readings. On 2,000 held-out rea
 
 ![The Coordinator estimates $1,354.75 for service and $1,787.75 for deferral](docs/screenshots/decision.png)
 
-**Why service won.** The model priced service at $475 plus $879.75 in lost time. Waiting carried an estimated $853.42 in repairs and $934.33 in lost time. The difference was **$433 in expected cost**. M2 also crossed the reliability threshold. The machine finished its current group of units, stopped from 1.15h to 2.88h and resumed the same order.
+**Why service won.** The simulator priced service at $475 plus $879.75 in lost time. Waiting carried an estimated $853.42 in repairs and $934.33 in lost time. The difference was **$433 in expected cost**. M2 also crossed the reliability threshold. The machine finished its current group of units, stopped from 1.15h to 2.88h and resumed the same order.
 
 ![M2 maintenance at hour six with the production blocks on each side of the service window](docs/screenshots/pm.png)
 
@@ -155,7 +157,7 @@ Open **Performance Comparison → Held-out test · 50 months**. Choose **Inspect
 
 ## Screenshot tour
 
-Expand any section for the interface tour. The gallery and original 68-page handbook show practice examples from earlier builds. Use the [held-out test](#monthly-results) for scored results.
+The screenshots show synthetic examples from several builds. Expand a section to explore the interface. The [held-out test](#monthly-results) contains the scored results.
 
 <details>
 <summary><strong>01 · Sign in, register and navigate on mobile</strong></summary>
@@ -395,12 +397,13 @@ Open [localhost:5173](http://127.0.0.1:5173). Vite proxies `/api` to port 8000. 
 
 ## Documentation
 
-| If you want to… | Start here |
+| Topic | Resources |
 | --- | --- |
-| Understand the project and manufacturing terms | [Plain-English guide](docs/START_HERE.md) |
-| Present the factory demo | [Timed manager script](docs/manager-demo.md) · [Controls and FAQ](docs/demo_script.md) · [Illustrated handbook](output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf) |
-| Look up a request, component or rule | [Architecture and API](docs/architecture.md) · [Engineering presentation notes](docs/PROJECT_EXPLANATION_INTERNSHIP.md) |
-| Rehearse a client comparison | [Example files](docs/examples) · [Printable report](docs/examples/executive-summary.html) |
-| Check the evidence | [Frozen test](docs/validation.md) · [Results note](docs/results_note.md) · [Tests](docs/testing.md) |
+| Factory workflow | [User guide and glossary](docs/START_HERE.md) · [M2 maintenance scenario](#m2-maintenance-scenario) |
+| System design | [Architecture and API](docs/architecture.md) · [Controller options](#run-qwen3-4b-locally) |
+| Model integration | [Ollama and Qwen3 4B](docs/ollama.md) · [AI4I decision tree](docs/ai4i.md) |
+| Data and reports | [Sources and licences](data/dataset_licences.md) · [Import examples](docs/examples) · [Sample report](docs/examples/executive-summary.html) |
+| Evaluation | [Held-out protocol and replay](docs/validation.md) · [Results and limitations](docs/results_note.md) · [Practice benchmark](docs/monthly.md) |
+| Testing | [Test coverage and verification](docs/testing.md) · [Run the checks](#verify-the-project) |
 
 <p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#screenshot-tour">Back to the gallery ↑</a></p>

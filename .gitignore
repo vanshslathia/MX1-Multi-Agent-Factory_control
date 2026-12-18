@@ -47,7 +47,7 @@ frontend/playwright-report/
 .vscode/
 .idea/
 
-# Keep the published example and handbook. Ignore new local exports.
+# Track only the published results, example replays and product video.
 /output/*
 !/output/pdf/
 !/output/MX1-demo.mp4
@@ -55,7 +55,6 @@ frontend/playwright-report/
 !/output/live-test/
 /output/pdf/*
 !/output/pdf/MX1-Results.pdf
-!/output/pdf/MX1-Complete-Project-and-Manager-Demo.pdf
 /output/benchmarks/*
 !/output/benchmarks/EVAL-32029161bb3d4669a6e83c204100810c.zip
 /output/live-test/*

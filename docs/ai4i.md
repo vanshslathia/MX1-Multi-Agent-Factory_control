@@ -1,29 +1,29 @@
-# How MX1 uses AI4I 2020
+# AI4I 2020 maintenance model
 
-## Say this to Ashish
+MX1 uses the [UCI AI4I 2020 dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) in two independent ways. The simulator adapts the [five documented failure mechanisms](../data/dataset_licences.md). A decision tree trained on 8,000 synthetic readings separately checks whether current sensor values resemble a recorded failure. On 2,000 held-out readings the tree and range check flagged 44 of 61 failures and raised three false alarms.
 
-> Ashish, I used the UCI dataset you shared in two ways. Its failure descriptions helped us model how machines can break down in the simulator. I also trained a decision tree on 8,000 sensor readings and kept 2,000 separate to test it. The website can show what triggered an inspection alert. It caught 44 of the 61 recorded failures in that test and raised three false alarms. I use it as a second check because it can miss failures. The simulator keeps its own safety and maintenance rules.
+The dataset pairs each reading with a failure label. It contains no countdown to a breakdown. The sensor check provides inspection advice only. It cannot clear a lockout, change a maintenance schedule or guarantee safety for a future shift.
 
-The [UCI AI4I 2020 dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) is synthetic. It describes whether failure occurred with a set of readings. It gives no countdown to breakdown. A successful check at one moment cannot establish that a machine is safe to run for the next shift.
+## Sensor examples
 
-## Show this in 90 seconds
+Open **Client Data & AI Journey → Machines & Health → AI4I maintenance check** or **Quality & Maintenance**. The example panel works independently of the order form, running equipment and simulation clock. Select **How the tree decided** to inspect the comparisons on the selected path.
 
-No order, simulation or paid AI account is required. Leave any unsaved order form open. If the application was updated while you were working, open a new tab at the same address.
+| Example | UCI row | Recorded outcome | Model response |
+| --- | ---: | --- | --- |
+| Normal reading | 401 | No failure | No alert |
+| Detected failure | 443 | Power failure | Inspection alert |
+| Missed failure | 1420 | Overstrain failure | No alert |
+| False alarm | 5989 | No failure | Inspection alert |
 
-1. Open **Client Data & AI Journey → Machines & Health**. Scroll below the five machines to **AI4I maintenance check**. The top table is the factory draft. The panel below is for experiments.
-2. Click **Normal reading**. Say “This is row 401 from the test set. The dataset shows no failure, and the model gives no alert.”
-3. Click **Detected failure**. Point to **UCI row 443** and **Recorded · Failure · Power**. Say “These readings came from the test set. The model received only the sensor values. We can compare its answer with the outcome recorded by UCI.”
-4. Open **How the tree decided**. Say “At 1,399 revolutions per minute and 61.5 newton-metres of torque, calculated power is about 9,010 watts. That exceeds the 9,005-watt split the model learned for this branch. All 40 training examples in this branch were marked as failures.” A branch is a group that passed the same checks. The count describes past examples, without guaranteeing the next outcome.
-5. In the lower check panel only, change **Torque** to **45**. Keep speed unchanged. The model now shows **No model alert**. Say “We changed one input to see how the model responds. There is no recorded result for this hypothetical reading.” This is a demonstration of model behavior, not an operating recommendation.
-6. Click **Missed failure**. Row 1420 has an overstrain failure but receives no model alert. Say “The model missed this one. That is why an alert is only one part of our review.” Click **False alarm** to show the reverse error on row 5989.
-7. Choose **Back to M2**. The original values return. Verify the order count and clock have not changed. Continue entering customer orders.
-8. Later, after saving orders, see the five checks in **AI Pre-Flight Analysis**. During simulation, open **Quality & Maintenance** for current readings or select a machine in **Digital Twin** for a branch explanation. The simulator risk percentage uses MX1’s separate formula. The classifier never changes lockouts, maintenance schedules, health, inventory, production orders or the simulation clock.
+At row 443, a speed of 1,399 RPM and torque of 61.5 Nm give approximately 9,010 watts. That exceeds the 9,005-watt threshold on this branch. All 40 training readings that reached the same leaf carried a failure label.
+
+Changing torque to 45 Nm at the same speed clears the alert in the example panel. This is a hypothetical input with no recorded outcome. **Back to M2** restores the original values. The simulator uses a separate formula for its machine risk percentage.
 
 ![The AI4I check identifies a power failure on row 443 and explains its decision](screenshots/ai4i-evidence.png)
 
 ## What the terms mean
 
-| Term | Meaning in this demo |
+| Term | Meaning in MX1 |
 | --- | --- |
 | Training | Learning which sensor comparisons separate examples with and without failures. |
 | Decision tree | A sequence of yes-or-no questions learned from examples. The split points come from training data. |
@@ -62,7 +62,7 @@ The raw [CSV](../data/external/ai4i2020.csv) is the unmodified member of the [of
 | Outside range, failure recorded | 3 |
 | Outside range, no failure recorded | 13 |
 
-The table counts the 16 out-of-range rows separately. The website includes all 61 failures in the recall denominator. Before the range check, the raw tree flagged 47 failures and 3 false alarms. Always use the website figures when explaining what managers actually see.
+The table counts the 16 out-of-range rows separately. The website includes all 61 failures in the recall denominator. Before the range check, the raw tree flagged 47 failures and 3 false alarms. The displayed precision and recall include the range check.
 
 The normal app loads the JSON locally. To reproduce training on Windows, from the project root run the following commands with the existing Python 3.12 environment.
 

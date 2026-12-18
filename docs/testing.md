@@ -19,19 +19,19 @@ The [overview regression test](../frontend/e2e/factory.spec.ts) runs the synthet
 
 All **33 backend tests** and **8 Chrome workflows** passed against local test databases. The production build passed, with the largest minified JS chunk at 418.24 kB. One third-party Starlette / AnyIO deprecation warning remains. Rerunning the training script reproduced the shipped JSON exactly.
 
-- The [client test](../backend/tests/test_client_workspaces.py) verifies blank startup, private data, replay isolation and persistence across sign-in and manager reinitialization.
+- The [client test](../backend/tests/test_client_workspaces.py) verifies blank startup, private data, replay isolation and persistence across sign-in and simulation service restart.
 - The [AI4I tests](../backend/tests/test_ai4i.py) check the source digest, independently replay the 2,000 held-out readings, reject extra target fields, verify pre-flight and machine results, and confirm that example readings leave the factory untouched.
-- The [browser test](../frontend/e2e/maintenance.spec.ts) checks the four UCI examples, manual edits, out-of-range readings, mobile width, draft isolation and the Digital Twin. The [results and manager guide](AI4I-Manager-Guide.md) distinguishes classifier metrics from the historical benchmark.
+- The [browser test](../frontend/e2e/maintenance.spec.ts) checks the four UCI examples, manual edits, out-of-range readings, mobile width, draft isolation and the Digital Twin. The [AI4I model evaluation](ai4i.md) distinguishes classifier metrics from the historical benchmark.
 
 ## Final synthetic evaluation
 
 - [Frozen before scoring](holdout-protocol.json) at commit `c12774f`. The test used 50 matched 720-hour months. [Verification](validation.md) covered 100 episodes, 189,428 simulator events, 120,073 agent decisions, 10,259 fixed-rule decisions and 1,765 conflict records. A separate repeat matched every summary, pair and input hash after ignoring archive identifiers and timestamps.
 - [Authenticated report test](../backend/tests/test_holdout.py) checks both replay formats, a nonexistent seed and separation from customer history. [Chrome test](../frontend/e2e/holdout.spec.ts) switches from practice to the held-out report, checks the loss and late-fee calculation, then opens both sides of the same month.
-- The [recording walkthrough](manager-demo.md) was rehearsed against an isolated SQLite plant. The frontend suite also launches the full practice evaluation, downloads replays and switches between live and archived views. No live model, physical factory or hosted service was tested.
+- The [browser automation](../frontend/scripts/record-demo.cjs) ran against an isolated SQLite plant. The frontend suite launches the full practice evaluation, downloads replays and switches between live and archived views. The frozen evaluation used the local policy and synthetic inputs.
 
 ## Earlier checks · 16 December 2026
 
-> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Select the matching duration before presenting figures.
+> **Monthly verification** · See the [30-day benchmark, all 100 saved runs and replay instructions](monthly.md). The original 48-hour quick demonstration retains its own results. Each result is specific to its simulation duration.
 
 ## Results
 
@@ -49,11 +49,9 @@ All **33 backend tests** and **8 Chrome workflows** passed against local test da
 From the project root with Python 3.12, the backend virtual environment, Node, installed packages and Google Chrome available, use PowerShell.
 
 ```powershell
-Set-Location D:\MX-1
 .\backend\.venv\Scripts\python.exe -m pytest backend\tests -q
-Set-Location frontend
-npm.cmd run build
-npm.cmd run test:e2e
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run test:e2e
 ```
 
 Pytest uses a temporary SQLite database and disables live Claude calls. Playwright starts a server on loopback port 18761 with an isolated database under the ignored .pytest_cache folder. Use a free port 18761. Browser screenshots are under frontend/test-results. The demo server can stay open.
@@ -61,8 +59,9 @@ Pytest uses a temporary SQLite database and disables live Claude calls. Playwrig
 To reproduce the benchmark on the same synthetic data without modifying the saved reference file, run the following in PowerShell.
 
 ```powershell
-Set-Location D:\MX-1\backend
+Push-Location backend
 .\.venv\Scripts\python.exe -c "import json, pathlib; from app.evaluation.comparison import run_paired_evaluation; r=run_paired_evaluation(); print(r['summary']); print('Matches reference', r==json.loads(pathlib.Path('../docs/benchmark.json').read_text()))"
+Pop-Location
 ```
 
 ## What was exercised

@@ -1,11 +1,10 @@
 # MX1 System Architecture
 
-> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
-
+[Factory workflow](START_HERE.md) · [Controller setup](ollama.md) · [Evaluation protocol](validation.md)
 
 ## AI4I maintenance check
 
-[Training and demonstration guide](AI4I-Manager-Guide.md) · Training runs offline with scikit-learn. FastAPI reads a small, versioned JSON decision tree and uses the same feature calculations for draft readings, client pre-flight and machine snapshots. The authenticated `GET /api/maintenance/ai4i` returns test statistics, examples and ranges. The read-only `POST /api/maintenance/ai4i/check` accepts exactly five sensor fields. It cannot change simulated state. The classifier recommends inspection when a matching training branch has a majority of failures. Outside the training ranges it abstains. The original simulator formula and validated agent actions remain independent.
+[Training and model evaluation](ai4i.md) · Training runs offline with scikit-learn. FastAPI reads a small, versioned JSON decision tree and uses the same feature calculations for draft readings, client pre-flight and machine snapshots. The authenticated `GET /api/maintenance/ai4i` returns test statistics, examples and ranges. The read-only `POST /api/maintenance/ai4i/check` accepts exactly five sensor fields. It cannot change simulated state. The classifier recommends inspection when a matching training branch has a majority of failures. Outside the training ranges it abstains. The original simulator formula and validated agent actions remain independent.
 
 ## Optional local Qwen3 4B provider
 

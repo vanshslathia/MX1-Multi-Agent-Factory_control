@@ -1,10 +1,10 @@
 1
 00:00:00,000 --> 00:00:10,000
-Ashish, imagine an urgent order is running and its machine needs service. Can we protect delivery and still work safely?
+An urgent order is in production when its machine needs service. How does the factory balance reliability and delivery time?
 
 2
 00:00:10,000 --> 00:00:20,000
-This is a local factory simulation. I’m using the shared demo account and loading twenty-four synthetic orders. No client records are involved.
+The local simulation starts with twenty-four synthetic orders. The sample plant contains no client records.
 
 3
 00:00:20,000 --> 00:00:30,000
@@ -12,35 +12,35 @@ Each order has a quantity and a deadline. Five machines on two lines have differ
 
 4
 00:00:30,000 --> 00:00:40,000
-These are the available parts. The bill of materials is a recipe showing exactly how many parts each finished unit needs.
+The bill of materials lists the parts each finished unit needs. The inventory shows how many parts are available.
 
 5
 00:00:40,000 --> 00:00:50,000
-Before production starts, four specialists check delivery, stock, maintenance and quality. They use programmed local policies. Claude is disconnected.
+Before production starts, four specialists check delivery, stock, maintenance and quality. This run uses programmed local policies.
 
 6
 00:00:50,000 --> 00:01:00,000
-We give both controllers the same starting conditions. I can download a summary of this practice run for review.
+Both controllers start with identical inputs. The downloadable report compares their delivery performance and operating costs.
 
 7
 00:01:00,000 --> 00:01:10,000
-This dashboard shows the active simulation. Here I look at completed orders, production and operating costs. The scored test comes later.
+The dashboard tracks completed orders, production and costs for the active run. The benchmark uses a separate set of simulations.
 
 8
 00:01:10,000 --> 00:01:20,000
-Let’s start again using seed forty-two. A seed makes the example repeatable. We stop at hour one with a job running.
+The interactive simulation starts with seed forty-two. At hour one, an urgent order is already in production.
 
 9
 00:01:20,000 --> 00:01:30,000
-This is our digital twin, a working copy of the factory. Watch the assembly machine, M two, while it is processing an order.
+The digital twin models the factory. The health dial and progress bar show the condition and workload of assembly machine M two.
 
 10
 00:01:30,000 --> 00:01:40,000
-I’m adding heat and wear during production. Maintenance wants to stop for service, but scheduling wants to protect the deadline.
+A sudden increase in heat and wear changes the plan. Maintenance requests service while scheduling tries to protect the deadline.
 
 11
 00:01:40,000 --> 00:01:50,000
-Here is the conflict recorded at hour one. The coordinator compares planned service with the expected repair and downtime costs of waiting.
+The coordinator compares the cost of planned service with the expected repair and downtime costs of waiting.
 
 12
 00:01:50,000 --> 00:02:00,000
@@ -48,39 +48,39 @@ Service is estimated to cost four hundred and thirty-three dollars less. The sim
 
 13
 00:02:00,000 --> 00:02:10,000
-Now I advance four hours. The production timeline shows when each machine actually worked and when it stopped for service.
+Four hours later, the production timeline shows when each machine worked and when it stopped for service.
 
 14
 00:02:10,000 --> 00:02:20,000
-Click a block to trace one order. Filter by line to see what was running elsewhere during the same period.
+Each block identifies the order and its processing time. Line filters show what ran on the other line during the same period.
 
 15
 00:02:20,000 --> 00:02:30,000
-Stock and incoming deliveries are separate. A purchase order tells us what is coming. The simulator checks materials before allowing production.
+A purchase order tracks incoming supplies. The simulator checks available materials before allowing production.
 
 16
 00:02:30,000 --> 00:02:40,000
-We also trained a small decision tree on eight thousand synthetic sensor readings from the U C I predictive maintenance dataset.
+The maintenance panel uses a decision tree trained on eight thousand synthetic readings from the U C I predictive maintenance dataset.
 
 17
 00:02:40,000 --> 00:02:50,000
-This test reading triggered an alert. We can follow the exact sensor checks and compare the prediction with the recorded failure.
+This alert matches a recorded power failure. The panel shows which sensor values led the tree to flag this reading.
 
 18
 00:02:50,000 --> 00:03:00,000
-The tree caught forty-four of sixty-one failures on unseen readings. Here it missed an overstrain failure. A quiet screen cannot guarantee safety.
+The tree detected forty-four of sixty-one failures on unseen readings. It missed this overstrain failure.
 
 19
 00:03:00,000 --> 00:03:10,000
-Here the tree raised an unnecessary alert. We recorded three false alarms. The tree advises a reviewer and cannot override the simulator.
+This reading triggered one of three false alarms. The decision tree provides advice and cannot override simulator safeguards.
 
 20
 00:03:10,000 --> 00:03:20,000
-For practice we can change plant difficulty. Stress gives us larger batches and less stock. The final test used a separate set of seeds.
+The stress setting increases batch sizes and reduces stock. The benchmark uses separate seeds reserved for testing.
 
 21
 00:03:20,000 --> 00:03:30,000
-Here are fifty previously reserved months. We simulated each twice, giving local agents and fixed rules identical starting conditions and orders.
+The test covers fifty simulated months. Each month runs twice with the same starting conditions and orders for both controllers.
 
 22
 00:03:30,000 --> 00:03:40,000
@@ -96,24 +96,24 @@ Downtime increased in forty months, averaging twenty-seven extra machine-hours a
 
 25
 00:04:00,000 --> 00:04:10,000
-This is the month with the largest downtime gap. I can step through what was proposed, what was chosen and what actually happened.
+This replay covers the month with the largest downtime gap. Each entry records the proposal, decision and outcome.
 
 26
 00:04:10,000 --> 00:04:20,000
-Here is the same month using fixed service intervals and first-in, first-out scheduling. Both decision logs are available for review.
+The matching baseline replay shows the same month with fixed service intervals and first-in, first-out scheduling.
 
 27
 00:04:20,000 --> 00:04:30,000
-Late penalties drive the savings. Remove those fees from the same bills and agents cost about ninety thousand dollars more per month.
+Late penalties drive the savings. Removing those fees from the same bills makes agents about ninety thousand dollars more expensive per month.
 
 28
 00:04:30,000 --> 00:04:40,000
-These intervals show how precise our average differences are across simulated months. Both favor the agents under these assumptions.
+The intervals show uncertainty in the average differences across months. Under these assumptions, both cost and delivery favor the agents.
 
 29
 00:04:40,000 --> 00:04:50,000
-All one hundred runs recorded zero hard constraint violations. This is evidence about the simulator. It cannot certify safety on real equipment.
+All one hundred runs recorded zero hard constraint violations. This result applies to the simulation and cannot certify physical equipment.
 
 30
 00:04:50,000 --> 00:05:00,000
-My recommendation is to validate downtime and late fees against approved factory records before any pilot. This local demonstration incurred no additional spend.
+The next step is to check downtime and late fees against approved factory records. This simulation ran locally at no additional cost.

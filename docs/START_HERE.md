@@ -1,14 +1,8 @@
-# MX1 in everyday words
+# MX1 user guide
 
-> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+MX1 simulates a factory so you can test a production plan, compare costs and investigate delays before changing a shift. All examples use synthetic data.
 
-
-**New to predictive maintenance?** Try [the AI4I walkthrough](AI4I-Manager-Guide.md) for a five-sensor example, an honest look at missed alerts, and a manager script.
-
-**The whole idea in one sentence**  
-MX1 lets a manager try a factory decision on a computer, see what it might cost and check what could go wrong before changing a real shift.
-
-Start with the [click-by-click demo and manager script](demo_script.md). Use the [results sheet](results_note.md) for measured numbers and the [test record](testing.md) for evidence.
+[Quick start](../README.md#quick-start) · [Screens and controls](#4-screens-and-controls) · [Glossary](#5-glossary) · [Test results](results_note.md)
 
 ## 1. Think of a small factory
 
@@ -26,11 +20,11 @@ The sample plant has two production lines. LINE-A sends parts through M1 for raw
 4. **Choose the next job.** The rule-based method takes the oldest ready order first. The local agents consider urgency and how much spare time remains. They may move waiting work away from a busy line.
 5. **Make the parts.** Each machine works in groups of up to five units. Work consumes time, wears tools and can lead to a breakdown. The model also tracks staff shifts, repair crews and inspections.
 6. **Check quality.** QA counts bad units. A lot above the configured limit gets held. Smaller defects also need correction. The model charges for rework and restores the good quantity. Held or incomplete orders cannot ship.
-7. **Dispatch and measure.** Dispatch means the order left the factory. Both the time and full quantity count. The manager can review costs, late orders and the decision history.
+7. **Dispatch and measure.** Dispatch means the order left the factory. Both the time and full quantity count. The dashboard tracks costs, late orders and the decision history.
 
 ## 3. Who makes the decisions?
 
-An **agent** is a software specialist. In the default local mode, each follows programmed rules. The word AI on the screen describes this multi-agent approach. No language model is required for the measured results.
+An **agent** is a software specialist. In the default local mode, each follows programmed rules. The [50-month evaluation](validation.md) uses these rules. In [Ollama mode](ollama.md), Qwen3 4B reviews eligible proposals for each role and selects which actions to approve or defer. The separate [AI4I model](ai4i.md) checks sensor readings and provides inspection advice.
 
 | Team | What it asks | What it can do |
 |---|---|---|
@@ -42,23 +36,29 @@ An **agent** is a software specialist. In the default local mode, each follows p
 
 A **proposal** is a suggestion. A **conflict** means two goals compete. A **trade-off** is what you gain and give up. **Validation** is a separate check that an approved action is allowed. A rejection can be a good outcome. Blocking a bad action protects the plant.
 
-## 4. Every screen and what to say
+## 4. Screens and controls
 
-| Screen | What to show | What to tell a manager |
-|---|---|---|
-| Sign In / Client Sign Up | Fill a demo account or register. Clients start in data entry. Operators and admins start in Overview. | “Different users can enter the same demonstration plant. Separate customer environments would be needed for a rollout.” |
-| Client Data & AI Journey | Step 1 has order entry, machine settings, inventory, product recipes and quality signals. Import a CSV or Excel file, inspect the rows and save. | “We can try the client's order book without typing each row.” |
-| Step 2 | Check machine risks, required stock, line workload and potential conflicts. Set a scenario name, seed and hours. | “We can spot missing materials before we commit to a deadline.” |
-| Step 3 | Read agent results beside fixed rules. Pin a run, rerun with one input changed and compare the two agent results. Export the printable report. | “One comparison tests the decision method. The other tests what changed between scenarios.” |
-| Executive Overview | View good units, orders, on-time delivery, costs, machine use and alerts. Look at the trend, cost categories and recent events. | “This is the business impact in one place. I will start with delivery and cost.” |
-| Digital Twin | Select any of five machine cards. Read the health dial, failure risk, job progress, tool wear, speed, heat, events and repair history. Edit Config changes the name, capacity or cycle time. | “We can see where the issue starts. Cycle time controls processing speed in the model. Capacity is a displayed configuration value.” |
-| AI Agent Control Room | Read the two options, cost items, winner, reason, validation and outcome. Scroll for each specialist's last observation and the recent feed. | “We can explain a decision in dollars. A reliability rule can take priority over the lowest estimate.” |
-| Production Management | Filter lines. Hover, focus or click timeline blocks and zoom. Review the order table and reroute history. | “This is what ran on each machine. Gaps show idle or future time. Queued orders have no invented start time.” |
-| Inventory & Materials | Compare on-hand, reserved and available amounts. Find low stock, open POs, delivery times, supplier reliability, purchases and holding costs. | “Buying early can protect delivery but ties up money in stock.” |
-| Quality & Maintenance | Check held lots, defect rate, inspection history, repairs and staffing by shift. | “Finishing production and being cleared to ship are different events.” |
-| Simulation Lab | Pick seed and control mode. Reset to hour 1, step, pause, resume, watch automatically, inject a shock, run 48 hours or launch a benchmark. | “We can interrupt a real job inside the model and watch the response.” |
-| Performance Comparison | Read the paired averages, line chart, cost bars and uncertainty ranges. | “We repeated the comparison on 50 variations of the sample plant. Outcomes varied by run.” |
-| Decision History & Replay | Select a run and filter its decision list by specialist or outcome. Use Prev, Next or the slider for the full sequence. Injected shocks appear with timestamps. | “We can go back to the evidence and check what actually happened.” |
+The built-in demo accounts share one sample plant. A new **Client Sign Up** account has its own workspace with equipment and product definitions, zero stock, no orders, no quality signals and no previous runs. Loading a preset replaces the current workspace inputs.
+
+### Client Data & AI Journey
+
+1. **Enter factory data.** Add orders manually or import a [sample CSV or Excel file](examples). Check the machine settings, stock, product recipes and quality signals. Order imports replace the draft list. Inventory imports update matching materials. Save to apply the changes.
+2. **Run pre-flight analysis.** Check material shortages, machine health and workload by line. Choose a name, seed, duration and simulation provider. The initial checks run locally.
+3. **Compare results.** Review the selected controller against fixed rules using the same orders. Pin a run and change one input to compare scenarios. Export a printable [summary report](examples/executive-summary.html).
+
+### Dashboards
+
+| Screen | Main controls and data |
+| --- | --- |
+| Executive Overview | Track completed orders, on-time delivery, costs, machine use, alerts and trends. The provider label identifies the controller for the active run. |
+| Digital Twin | Select a machine for health, failure risk, job progress, tool wear, speed, temperature and service history. Cycle time controls processing speed. Capacity is a displayed setting. |
+| AI Agent Control Room | Compare cost estimates, specialist proposals, the Coordinator’s choice and the simulator’s validation outcome. Reliability thresholds can override a lower cost estimate. |
+| Production Management | Filter by line and select timeline blocks to trace orders, reroutes, downtime and deadlines. Queued orders have no start time until work begins. |
+| Inventory & Materials | Review on-hand, reserved and available stock alongside supplier lead times, open purchase orders and holding costs. |
+| Quality & Maintenance | Inspect defects, held lots, repair history and staffing by shift. Explore the [AI4I sensor examples](ai4i.md) without changing the factory. |
+| Simulation Lab | Select a controller and seed, reset, step through time, inject a disruption, enable Auto-Play or launch a paired benchmark. |
+| Performance Comparison | Compare costs, delivery and uncertainty across matched runs. The [held-out evaluation](validation.md) is separate from practice runs. |
+| Decision History & Replay | Filter by specialist or outcome. Use the slider, Prev or Next to inspect decisions and time-stamped events. Download archived runs as JSON. |
 
 ### How to read the live visuals
 
@@ -69,13 +69,13 @@ A **proposal** is a suggestion. A **conflict** means two goals compete. A **trad
 - **Auto-Play** requests one simulated hour every second while the browser allows it. Slow responses skip a tick to prevent overlap. Stop Auto-Play stops the timer. Pause blocks manual steps and injections as well. Resume unlocks them. Opening Client Data, signing out, refreshing the tab, reaching the end or a request error stops playback.
 - **Live disruptions** affect only the current run. The spike requires a working M2 with no planned service already queued. A rush job adds ten urgent units due four hours later. Supplier delay shifts a selected open delivery by six hours. The agents reassess the plant. A request creates a conflict card only when goals actually compete.
 
-## 5. Workplace terms in easy words
+## 5. Glossary
 
 | Term | Easy meaning |
 |---|---|
 | POC, proof of concept | A working experiment to see whether an idea deserves a bigger trial. |
 | Pilot | A small real-world trial with agreed goals and limits. |
-| Stakeholder | Someone affected by the decision, such as a plant manager or customer. |
+| Stakeholder | Someone affected by a decision, such as a customer or machine operator. |
 | KPI, key performance indicator | A number that tells us how well something is going. |
 | OTIF, on time in full | The share of all entered orders shipped by the deadline with every good unit. Eight of ten means 80%. The live trend uses dispatched orders only. |
 | Delta / pp | Delta means change. Moving from 60% to 70% is +10 percentage points, or pp. |
@@ -108,4 +108,4 @@ A **proposal** is a suggestion. A **conflict** means two goals compete. A **trad
 | API / database / session | How the screen asks the server for information / where saved records live / temporary browser state. |
 | CSV / XLSX / code splitting | A text table / a modern Excel file / loading only the app sections the visitor needs. |
 
-For technical details see the [internship guide](PROJECT_EXPLANATION_INTERNSHIP.md) and [architecture](architecture.md).
+See [architecture and API](architecture.md) for implementation details and [verification](testing.md) for test coverage.

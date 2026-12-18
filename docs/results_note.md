@@ -21,7 +21,7 @@ Each interval is a two-sided Student’s t interval for the mean of 50 paired di
 
 - **Availability fell.** Agents had more downtime in 40 months. In seed 73044, dispatches were 360 vs 311 and breakdowns were 74 vs 58. The 81.3 extra machine-hours comprised 300.6 vs 222.5 hours of breakdowns and 82.2 vs 79.0 of preventive service. Higher workload could contribute. A matched-workload test would be needed to isolate its effect.
 - **41.63% of orders still missed the target.** Late penalties averaged $31,195.75 vs $807,003.42. Removing the fees from those same bills makes agents $90,190.54 more expensive. This accounting check leaves decisions unchanged. Verify contracts and procurement costs before forecasting any saving.
-- **Sensor advice can fail.** The separate [AI4I tree](AI4I-Manager-Guide.md) flagged 44 of 61 failures in 2,000 held-out readings with three false alarms. It missed overstrain on row 1420. Product tier is absent from this sensor-only model. The tree has no authority to release a lockout.
+- **Sensor advice can fail.** The separate [AI4I tree](ai4i.md) flagged 44 of 61 failures in 2,000 held-out readings with three false alarms. It missed overstrain on row 1420. Product tier is absent from this sensor-only model. The tree has no authority to release a lockout.
 
 ## What production would need
 

@@ -8,7 +8,7 @@
 - **Verified Licence:** **Creative Commons Attribution 4.0 International (CC BY 4.0)**
   - Licence URL: https://creativecommons.org/licenses/by/4.0/
   - Permissions: Share (copy and redistribute in any medium or format) and Adapt (remix, transform, and build upon for any purpose), provided appropriate credit is given, a link to the licence is provided, and any changes made are indicated.
-- **Training file** · [ai4i2020.csv](external/ai4i2020.csv) is the unchanged CSV from the [UCI archive](https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip), [DOI 10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C). MX1 derives a decision tree, physical features, a test report and four examples. The tree classifies current conditions independently of the simulator. [Training, data checks, results and limitations](../docs/AI4I-Manager-Guide.md).
+- **Training file** · [ai4i2020.csv](external/ai4i2020.csv) is the unchanged CSV from the [UCI archive](https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip), [DOI 10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C). MX1 derives a decision tree, physical features, a test report and four examples. The tree classifies current conditions independently of the simulator. [Training, data checks, results and limitations](../docs/ai4i.md).
 - **How Used in MX1:**
   - MX1 models machine degradation and breakdown dynamics using the five documented failure modes and physical feature relationships from AI4I 2020:
     1. **TWF (Tool Wear Failure):** Tool wear reaching 200–240 minutes threshold.

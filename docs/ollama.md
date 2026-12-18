@@ -1,8 +1,8 @@
 # Run MX1 with Qwen3 4B on your computer
 
-MX1 can use one local language model for four specialists and a Coordinator. The model runs through Ollama on the same computer as the backend. The local path uses no API key, hosted inference or billing trial. Keep the demonstration synthetic.
+MX1 can use one local language model for four specialists and a Coordinator. The model runs through Ollama on the same computer as the backend. The local path uses no API key, hosted inference or billing trial. The included replays use synthetic data.
 
-## Show Ashish the recorded example in 20 seconds
+## Replay the saved Qwen and FIFO runs
 
 1. Sign in and open **Decision History & Replay**.
 2. Click **Replay Qwen3 4B**. Read the provider, seed, order count, violations and cost. Choose **Next** to inspect decisions or **Download full replay** to get the data.
@@ -12,23 +12,19 @@ Both records come from the [saved example](../data/examples/EVAL-9ccf094c3e914bf
 
 ## Run it live
 
-Use the prefilled demo account. **Load Full 24-Order Plant** replaces the selected workspace inputs. Keep personal practice data in a separate account.
+Use the prefilled demo account. **Load Full 24-Order Plant** replaces the selected workspace inputs. Registered accounts have separate workspaces.
 
 1. In **Client Data & AI Journey**, load the full 24-order plant.
 2. Open **Simulation Lab**, set seed **42**, choose **Ollama · Qwen3 4B (Local)** under **Control Mode**, and check for **Installed locally**. This checks the local model list. The first decision loads the weights.
 3. Leave Auto-Play off and choose **Reset Interactive**. Wait for the clock to reach hour 1. The sidebar must show Ollama. Changing the dropdown alone leaves an existing run untouched.
 4. Choose **Trigger M2 thermal / wear spike** while M2 is working on ORD-1001. Open **AI Agent Control Room**. The role counts are completed local requests. Specialists without eligible actions do not call the model.
 5. Find the M2 conflict. In the verified browser run Qwen chose service at the next safe boundary, estimated at $1,354.75 against $1,787.75 for waiting. The $433 difference is a decision estimate. Use **Step +4h** and **Production Management** to inspect what actually happened.
-6. Open **Decision History & Replay**. Choose the active run and show the specialist vote, Coordinator reason, validation and outcome. The two recorded-example buttons open a separate run without injected shocks.
+6. Open **Decision History & Replay**. Choose the active run to inspect the specialist vote, Coordinator reason, validation and outcome. The two recorded-example buttons open a separate run without injected shocks.
 7. For your own comparison, return to **Client Data & AI Journey**, save your synthetic inputs, and run the pre-flight checks. In Step 2 choose **Simulation provider → Ollama · Qwen3 4B**, then **Run Digital Twin & AI Control Tower**. The pre-flight checks use the original local analysis. The selected provider controls the simulation. Step 3 compares the same starting data with FIFO and includes the provider in the exported report.
 
 ![Local provider selection in Simulation Lab](screenshots/ollama-local-lab.png)
 
 ![Live M2 shock and the Qwen Coordinator decision](screenshots/ollama-local-votes.png)
-
-### What to say
-
-> “I have one local model taking five roles. Each specialist sees a short list of actions for its own department. The Coordinator can agree or disagree and chooses an action and a reason. The simulator checks that the action is allowed before anything changes. Here we can see what the machine actually did. Claude remains an optional provider. These particular decisions came from Qwen.”
 
 ## What the live test measured
 
@@ -45,33 +41,36 @@ The following is a **single synthetic practice case**. The 48-hour comparison us
 - Qwen improved delivery by 16.67 percentage points and lowered simulated cost by $19,382.31 in this example. The local run took about 224 seconds after model warm-up on a laptop with a 4 GB RTX 3050. The first cold request took about two minutes on this machine. Other systems can differ.
 - The model processed 159 candidate actions in 126 calls. Maintenance made 6 calls, quality 15, scheduling 39, materials 16 and the Coordinator 50. The log contains 5 conflict records. The simulator blocked two reservations that exceeded the stock then available to orders ORD-1014 and ORD-1019. Neither action executed.
 - The example cannot establish general performance. **Performance Comparison → Held-out test** measures the original policy controller. Qwen has not been evaluated on 50 fresh reserved months. A 50-seed Qwen practice run can take hours or days. Auto-Play waits for each model response before advancing again.
-- The monthly local-policy results and five-minute historical recording remain separate. If Claude is a required provider, obtain approval for a substitution before claiming completion.
 
 ## Start the local services on Windows
 
-On the prepared laptop the standalone runtime is in `.local/ollama/` and the verified model is in `.local/models/`. These large local assets stay outside Git. If the two services are already running, open [MX1](http://127.0.0.1:8000) directly. After restarting the computer, open PowerShell in the project root. In terminal one run
+Install [Ollama for Windows](https://ollama.com/download/windows) and follow the [MX1 setup instructions](../README.md#quick-start). Use a single Ollama server on `127.0.0.1:11434`. If the desktop app already runs that server, skip the launcher.
+
+To start the server manually, open PowerShell in the project root. The launcher uses `.local/ollama/ollama.exe` with weights in `.local/models/` when the portable executable exists. Otherwise it starts the installed Ollama executable with its configured model store. The launcher disables cloud features and limits concurrency.
 
 ```powershell
 .\backend\start_ollama.ps1
 ```
 
-In terminal two, after [installing the dependencies](../README.md#quick-start), run
-
-```powershell
-npm.cmd --prefix frontend run build
-.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-```
-
-On a fresh computer, install [Ollama for Windows](https://ollama.com/download/windows). With Ollama running, fetch the model in PowerShell.
+With the server running, open a separate terminal. Download the model once and verify that it appears in the local model list.
 
 ```powershell
 ollama pull qwen3:4b
 ollama list
 ```
 
-Use only one server at 127.0.0.1 port 11434. The project launcher uses its private model folder when the portable executable is present. Otherwise it uses the installed Ollama executable and its configured model store. The launcher disables cloud features and limits concurrency. The optional demo launcher `backend/start_demo.py` uses a separate database on port 8010 and clears the Claude key.
+If MX1 is already running, use the existing website. Otherwise run the following commands from the project root, then open [MX1 on port 8000](http://127.0.0.1:8000).
 
-- **Unavailable** means the server is missing, still starting, or cannot find the local model. Verify the server and click **Check again**. On the prepared laptop use `Invoke-RestMethod http://127.0.0.1:11434/api/tags` to see its model list.
+```powershell
+npm.cmd --prefix frontend run build
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+The optional demo launcher `backend/start_demo.py` uses a separate database on port 8010 and clears the Claude key.
+
+## Troubleshooting
+
+- **Unavailable** means the server is missing, still starting, or cannot find the local model. Verify the server and click **Check again**. Use `Invoke-RestMethod http://127.0.0.1:11434/api/tags` to see its model list.
 - **Invalid or interrupted inference** stops the decision cycle. A failed launch leaves the prior active run in place. If a step fails after time has advanced, the run is marked failed. Fix Ollama and reset before continuing. No automatic retry, paid service or policy fallback occurs.
 - **Claude** remains available through the existing Anthropic adapter and requires separately authorized credentials. It can incur charges. Keep the local mode selected for a zero-spend run.
 

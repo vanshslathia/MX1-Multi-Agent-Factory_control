@@ -1,10 +1,8 @@
-# MX1 monthly experiment and replay
+# Monthly practice benchmark and replay
 
-> **Current evidence** · Use the [five-minute script](manager-demo.md) and [held-out results](results_note.md) for the final presentation. Any earlier 48-hour examples and seeds 1–50 below are practice material.
+This benchmark uses seeds 1–50 and the reference synthetic plant. Each run spans 720 continuous hours. The shorter 48-hour comparison and the [held-out evaluation on seeds 73001–73050](validation.md) have separate results. All three use programmed local policies.
 
-This is the 30-day verification protocol. Keep the original 48-hour experiment for the short demonstration. Both experiments use the same simulated factory. These measurements used local policies only.
-
-## Show the finished result
+## Inspect a saved benchmark
 
 1. Open the [local demo](http://127.0.0.1:8010), choose Client Journey and sign in. If needed, see [startup instructions](../README.md).
 2. Open **Performance Comparison**. Choose **30 days · 720h** in **Saved benchmark**. The reference archive begins with **320291**. The header always refers to the separate interactive plant.
@@ -17,10 +15,6 @@ This is the 30-day verification protocol. Keep the original 48-hour experiment f
 ![Saved comparison and paired rows](screenshots/monthlyResults.png)
 
 ![Replay of the agent method at seed 50](screenshots/monthlyReplay.png)
-
-## What to say
-
-“Each method ran 50 full simulated months. In every pair we gave both methods the same demand and starting conditions. The agents delivered 59.25% of orders on time and in full compared with 16.88% under fixed rules. Modeled cost was 45.14% lower. Most of that difference is the cost of missed deadlines. We also used 27.29 more machine-hours of downtime. I would validate our real backlog, penalty rates and spare capacity before using this estimate in a budget.”
 
 ## Results from seeds 1–50
 
